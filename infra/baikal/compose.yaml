@@ -1,0 +1,19 @@
+name: calendar-baikal-lab
+services:
+  baikal:
+    build: .
+    image: calendar-baikal-test:0.13.0
+    ports:
+      - '127.0.0.1:8089:80'
+    volumes:
+      - state:/var/lib/calendar-test
+    environment:
+      CALENDAR_TEST_LAB: '1'
+    healthcheck:
+      test: ['CMD', 'curl', '--fail', '--silent', '--digest', '--user', 'calendar-test:local-test-only', '-X', 'PROPFIND', '-H', 'Depth: 0', 'http://127.0.0.1/dav.php/']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: 'no'
+volumes:
+  state:

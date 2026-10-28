@@ -1,0 +1,24 @@
+name: Verify Calendar
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Flutter
+        run: |
+          git clone --depth 1 --branch "$(cat .flutter-version)" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Verify architecture, analyzer and tests
+        run: bash tool/check.sh
+      - name: Start isolated Baikal
+        run: docker compose -f infra/baikal/compose.yaml up --build -d --wait
+      - name: Probe real CalDAV behavior
+        run: bash tool/check-baikal.sh
+      - name: Stop isolated Baikal
+        if: always()
+        run: docker compose -f infra/baikal/compose.yaml down -v

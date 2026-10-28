@@ -1,0 +1,13 @@
+name: calendar_time
+publish_to: none
+resolution: workspace
+environment:
+  sdk: '>=3.13.0 <4.0.0'
+dependencies:
+  calendar_domain:
+    path: ../calendar_domain
+  timezone: ^0.11.2
+  rrule: ^0.2.18
+  crypto: ^3.0.8
+dev_dependencies:
+  test: ^1.31.1

@@ -1,0 +1,19 @@
+name: calendar_sync
+publish_to: none
+resolution: workspace
+environment:
+  sdk: '>=3.13.0 <4.0.0'
+dependencies:
+  calendar_icalendar:
+    path: ../calendar_icalendar
+  calendar_time:
+    path: ../calendar_time
+  crypto: ^3.0.8
+  calendar_domain:
+    path: ../calendar_domain
+  calendar_store:
+    path: ../calendar_store
+  calendar_caldav:
+    path: ../calendar_caldav
+dev_dependencies:
+  test: ^1.31.1

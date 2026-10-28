@@ -1,0 +1,45 @@
+name: calendar_app
+description: A private, offline-first calendar for Android and iOS.
+publish_to: none
+version: 0.1.0+7
+resolution: workspace
+environment:
+  sdk: '>=3.13.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.4.3
+  path_provider: ^2.1.6
+  calendar_domain:
+    path: ../../packages/calendar_domain
+  calendar_time:
+    path: ../../packages/calendar_time
+  calendar_layout:
+    path: ../../packages/calendar_layout
+  calendar_sync:
+    path: ../../packages/calendar_sync
+  calendar_caldav:
+    path: ../../packages/calendar_caldav
+  calendar_icalendar:
+    path: ../../packages/calendar_icalendar
+  calendar_store:
+    path: ../../packages/calendar_store
+  file_picker: 13.3.0
+  flutter_secure_storage: 11.2.0
+dev_dependencies:
+  http: ^1.6.0
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+hooks:
+  user_defines:
+    sqlite3:
+      source:
+        linux: system
+        default: sqlite3

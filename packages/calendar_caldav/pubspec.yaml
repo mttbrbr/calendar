@@ -1,0 +1,11 @@
+name: calendar_caldav
+publish_to: none
+resolution: workspace
+environment:
+  sdk: '>=3.13.0 <4.0.0'
+dependencies:
+  http: ^1.6.0
+  xml: ^7.1.0
+  crypto: ^3.0.8
+dev_dependencies:
+  test: ^1.31.1

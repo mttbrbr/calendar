@@ -1,0 +1,13 @@
+include: package:lints/recommended.yaml
+analyzer:
+  exclude:
+    - '.tools/**'
+    - '**/*.g.dart'
+  errors:
+    invalid_use_of_visible_for_testing_member: error
+linter:
+  rules:
+    - avoid_print
+    - cancel_subscriptions
+    - close_sinks
+    - unawaited_futures
