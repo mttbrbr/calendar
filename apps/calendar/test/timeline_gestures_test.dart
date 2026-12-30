@@ -194,7 +194,7 @@ void main() {
     expect(draggable(), findsNothing);
     await tester.tap(find.text('Meeting'));
     await tester.pump();
-    expect(find.bySemanticsLabel('Ridimensiona evento'), findsNothing);
+    expect(find.bySemanticsLabel('Resize event'), findsNothing);
     expect(drops, isEmpty);
     expect(resizes, isEmpty);
     await dispose(tester);
@@ -205,7 +205,7 @@ void main() {
     await launch(tester);
     final original = item.value.encode();
     expect(tester.getSize(layout()).height, closeTo(62, .1));
-    await tester.tap(find.byTooltip('Aumenta scala oraria'));
+    await tester.tap(find.byTooltip('Increase hour scale'));
     await tester.pumpAndSettle();
     expect(tester.getSize(layout()).height, closeTo(74, .1));
     expect(item.value.encode(), original);
@@ -244,7 +244,7 @@ void main() {
           ).toJson(),
       );
       await launch(tester, related: [a, b]);
-      await tester.tap(find.byTooltip('Completa attività'));
+      await tester.tap(find.byTooltip('Complete task'));
       await tester.pump();
       expect(completions, ['b']);
       await dispose(tester);
@@ -278,11 +278,8 @@ void main() {
         ).toJson(),
     );
     await launch(tester, related: [a, b]);
-    expect(find.byTooltip('Completa attività'), findsNothing);
-    expect(
-      find.byTooltip('Collegamento attività da verificare'),
-      findsOneWidget,
-    );
+    expect(find.byTooltip('Complete task'), findsNothing);
+    expect(find.byTooltip('Task link to check'), findsOneWidget);
     expect(completions, isEmpty);
     await dispose(tester);
   });

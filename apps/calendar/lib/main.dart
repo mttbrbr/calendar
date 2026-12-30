@@ -42,8 +42,8 @@ Future<void> main() async {
             child: Padding(
               padding: EdgeInsets.all(32),
               child: Text(
-                'Impossibile aprire l’archivio locale.\n'
-                'I dati sono stati conservati. Riavvia l’app per riprovare.',
+                'Could not open local storage.\n'
+                'Your data has been kept. Restart the app to try again.',
                 textAlign: TextAlign.center,
               ),
             ),

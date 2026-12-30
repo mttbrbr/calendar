@@ -36,8 +36,8 @@ void main() {
       expect(find.textContaining('October 27, 2026'), findsOneWidget);
       expect(find.textContaining('00:30'), findsOneWidget);
       expect(find.byType(TextFormField), findsNothing);
-      expect(find.text('Salva sul dispositivo'), findsNothing);
-      expect(find.text('Elimina'), findsNothing);
+      expect(find.text('Save on this device'), findsNothing);
+      expect(find.text('Delete'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

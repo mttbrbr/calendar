@@ -283,20 +283,20 @@ class _ItemEditorState extends State<ItemEditor> {
     } on RevisionConflict {
       if (mounted) {
         setState(
-          () => _error = 'L’elemento è cambiato. Chiudi e riapri l’editor.',
+          () => _error = 'The item has changed. Close and reopen the editor.',
         );
       }
     } on ArgumentError {
       if (mounted) {
         setState(
-          () => _error = 'Controlla gli orari: la fine o scadenza deve essere successiva all’inizio.',
+          () => _error =
+              'Check the times: the end or due date must be after the start.',
         );
       }
     } catch (_) {
       if (mounted) {
         setState(
-          () => _error =
-              'Salvataggio non riuscito. Le modifiche restano nell’editor.',
+          () => _error = 'Could not save. Your changes stay in the editor.',
         );
       }
     } finally {
@@ -308,16 +308,16 @@ class _ItemEditorState extends State<ItemEditor> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Eliminare questo elemento?'),
-        content: const Text('L’elemento sarà rimosso dall’archivio locale.'),
+        title: const Text('Delete this item?'),
+        content: const Text('The item will be removed from local storage.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Annulla'),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Elimina'),
+            child: const Text('Delete'),
           ),
         ],
       ),
@@ -331,7 +331,7 @@ class _ItemEditorState extends State<ItemEditor> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = 'Eliminazione non riuscita. Se l’attività è pianificata, rimuovi prima il blocco.';
+          _error = 'Could not delete. If the task is scheduled, remove the block first.';
         });
       }
     }
@@ -382,14 +382,8 @@ class _ItemEditorState extends State<ItemEditor> {
                             key: const ValueKey('kind-switch'),
                             showSelectedIcon: false,
                             segments: const [
-                              ButtonSegment(
-                                value: false,
-                                label: Text('Evento'),
-                              ),
-                              ButtonSegment(
-                                value: true,
-                                label: Text('Attività'),
-                              ),
+                              ButtonSegment(value: false, label: Text('Event')),
+                              ButtonSegment(value: true, label: Text('Task')),
                             ],
                             selected: {_task},
                             onSelectionChanged: _busy
@@ -402,8 +396,8 @@ class _ItemEditorState extends State<ItemEditor> {
                       Expanded(
                         child: Text(
                           widget.item == null
-                              ? (_task ? 'Nuova attività' : 'Nuovo evento')
-                              : 'Modifica',
+                              ? (_task ? 'New task' : 'New event')
+                              : 'Edit',
                           style: const TextStyle(
                             fontSize: 25,
                             fontWeight: FontWeight.w600,
@@ -412,7 +406,7 @@ class _ItemEditorState extends State<ItemEditor> {
                         ),
                       ),
                     IconButton(
-                      tooltip: 'Chiudi',
+                      tooltip: 'Close',
                       onPressed: _busy ? null : () => Navigator.pop(context),
                       icon: const Icon(Icons.close),
                     ),
@@ -423,7 +417,7 @@ class _ItemEditorState extends State<ItemEditor> {
                   controller: _title,
                   readOnly: readOnly,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(labelText: 'Titolo'),
+                  decoration: const InputDecoration(labelText: 'Title'),
                   autofocus: widget.item == null,
                   textInputAction: widget.item == null
                       ? TextInputAction.done
@@ -433,7 +427,7 @@ class _ItemEditorState extends State<ItemEditor> {
                       ? (_) => _save()
                       : null,
                   validator: (value) => value == null || value.trim().isEmpty
-                      ? 'Inserisci un titolo'
+                      ? 'Enter a title'
                       : null,
                 ),
                 const SizedBox(height: 16),
@@ -442,7 +436,7 @@ class _ItemEditorState extends State<ItemEditor> {
                   key: ValueKey('calendar-$_task'),
                   initialValue: _calendar,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Calendario'),
+                  decoration: const InputDecoration(labelText: 'Calendar'),
                   items: _calendars.entries
                       .map(
                         (e) => DropdownMenuItem(
@@ -469,13 +463,13 @@ class _ItemEditorState extends State<ItemEditor> {
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
                     child: Text(
-                      'Regola di ricorrenza conservata. La modifica temporale della serie è ancora in verifica.',
+                      'Recurrence rule kept. Changing the times of the series is not available yet.',
                     ),
                   )
                 else if (!_task) ...[
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Tutto il giorno'),
+                    title: const Text('All day'),
                     value: _allDay,
                     onChanged: readOnly
                         ? null
@@ -491,7 +485,7 @@ class _ItemEditorState extends State<ItemEditor> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.schedule),
-                    title: const Text('Inizio'),
+                    title: const Text('Start'),
                     subtitle: Text(_dateLabel(_start)),
                     onTap: readOnly
                         ? null
@@ -504,7 +498,7 @@ class _ItemEditorState extends State<ItemEditor> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.timelapse),
-                    title: Text(_allDay ? 'Ultimo giorno incluso' : 'Fine'),
+                    title: Text(_allDay ? 'Last day included' : 'End'),
                     subtitle: Text(_dateLabel(_end)),
                     onTap: readOnly
                         ? null
@@ -513,7 +507,7 @@ class _ItemEditorState extends State<ItemEditor> {
                 ] else ...[
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Scadenza'),
+                    title: const Text('Due date'),
                     value: _hasDue,
                     onChanged: readOnly
                         ? null
@@ -533,8 +527,10 @@ class _ItemEditorState extends State<ItemEditor> {
                     ),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Disponibile da'),
-                    subtitle: const Text('Non occupa spazio nella timeline'),
+                    title: const Text('Available from'),
+                    subtitle: const Text(
+                      'Does not take up space on the timeline',
+                    ),
                     value: _hasStart,
                     onChanged: readOnly
                         ? null
@@ -556,11 +552,11 @@ class _ItemEditorState extends State<ItemEditor> {
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     decoration: const InputDecoration(
-                      labelText: 'Durata stimata',
+                      labelText: 'Estimated duration',
                       suffixText: 'min',
                     ),
                     validator: (value) => (int.tryParse(value ?? '') ?? 0) < 1
-                        ? 'Inserisci una durata positiva'
+                        ? 'Enter a positive duration'
                         : null,
                   ),
                   const SizedBox(height: 16),
@@ -569,13 +565,13 @@ class _ItemEditorState extends State<ItemEditor> {
                     initialValue: _repeat,
                     isExpanded: true,
                     decoration: const InputDecoration(
-                      labelText: 'Ripetizione dopo completamento',
+                      labelText: 'Repeat after completion',
                     ),
                     items: [
                       for (final (value, label) in const [
-                        ('none', 'Non ripetere'),
-                        ('calendarDays', 'Giorni di calendario'),
-                        ('elapsedHours', 'Ore esatte'),
+                        ('none', 'Do not repeat'),
+                        ('calendarDays', 'Calendar days'),
+                        ('elapsedHours', 'Exact hours'),
                       ])
                         DropdownMenuItem(
                           value: value,
@@ -601,13 +597,13 @@ class _ItemEditorState extends State<ItemEditor> {
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       decoration: InputDecoration(
-                        labelText: 'Intervallo',
+                        labelText: 'Interval',
                         suffixText: _repeat == 'calendarDays'
-                            ? 'giorni'
-                            : 'ore',
+                            ? 'days'
+                            : 'hours',
                       ),
                       validator: (value) => (int.tryParse(value ?? '') ?? 0) < 1
-                          ? 'Inserisci un intervallo positivo'
+                          ? 'Enter a positive interval'
                           : null,
                     ),
                   ],
@@ -618,41 +614,41 @@ class _ItemEditorState extends State<ItemEditor> {
                     key: const ValueKey('event-repeat'),
                     initialValue: _eventFrequency,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Ripetizione'),
+                    decoration: const InputDecoration(labelText: 'Repeat'),
                     items: const [
                       DropdownMenuItem(
                         value: 'none',
-                        child: Text('Non ripetere'),
+                        child: Text('Do not repeat'),
                       ),
                       DropdownMenuItem(
                         value: 'daily',
-                        child: Text('Ogni giorno'),
+                        child: Text('Every day'),
                       ),
                       DropdownMenuItem(
                         value: 'weekly',
-                        child: Text('Ogni settimana'),
+                        child: Text('Every week'),
                       ),
                       DropdownMenuItem(
                         value: 'weekdays',
                         child: Text(
-                          'Dal lunedì al venerdì',
+                          'Monday to Friday',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       DropdownMenuItem(
                         value: 'monthly',
-                        child: Text('Ogni mese'),
+                        child: Text('Every month'),
                       ),
                       DropdownMenuItem(
                         value: 'yearly',
-                        child: Text('Ogni anno'),
+                        child: Text('Every year'),
                       ),
                       DropdownMenuItem(
                         value: 'custom',
                         enabled: false,
                         child: Text(
-                          'Personalizzata · conservata',
+                          'Custom · kept',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -662,7 +658,7 @@ class _ItemEditorState extends State<ItemEditor> {
                         _eventRecurrenceChanged &&
                             _eventFrequency == 'weekdays' &&
                             _start.weekday > 5
-                        ? 'Scegli una data iniziale dal lunedì al venerdì'
+                        ? 'Choose a start date from Monday to Friday'
                         : null,
                     onChanged: readOnly || _eventFrequency == 'custom'
                         ? null
@@ -680,25 +676,25 @@ class _ItemEditorState extends State<ItemEditor> {
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       decoration: InputDecoration(
-                        labelText: 'Ogni',
+                        labelText: 'Every',
                         suffixText: switch (_eventFrequency) {
-                          'daily' => 'giorni',
-                          'monthly' => 'mesi',
-                          'yearly' => 'anni',
-                          _ => 'settimane',
+                          'daily' => 'days',
+                          'monthly' => 'months',
+                          'yearly' => 'years',
+                          _ => 'weeks',
                         },
                       ),
                       onChanged: (_) => _eventRecurrenceChanged = true,
                       validator: (value) {
                         final number = int.tryParse(value ?? '');
                         return number == null || number < 1 || number > 999
-                            ? 'Scegli un intervallo da 1 a 999'
+                            ? 'Choose an interval from 1 to 999'
                             : null;
                       },
                     ),
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Termina dopo un numero di occorrenze'),
+                      title: const Text('End after a number of occurrences'),
                       value: _eventHasCount,
                       onChanged: readOnly
                           ? null
@@ -716,13 +712,13 @@ class _ItemEditorState extends State<ItemEditor> {
                           FilteringTextInputFormatter.digitsOnly,
                         ],
                         decoration: const InputDecoration(
-                          labelText: 'Occorrenze',
+                          labelText: 'Occurrences',
                         ),
                         onChanged: (_) => _eventRecurrenceChanged = true,
                         validator: (value) {
                           final number = int.tryParse(value ?? '');
                           return number == null || number < 1 || number > 1000
-                              ? 'Scegli da 1 a 1000 occorrenze'
+                              ? 'Choose 1 to 1000 occurrences'
                               : null;
                         },
                       ),
@@ -731,13 +727,13 @@ class _ItemEditorState extends State<ItemEditor> {
                       const Padding(
                         padding: EdgeInsets.only(top: 8),
                         child: Text(
-                          'Le date che non esistono in un mese o anno vengono saltate.',
+                          'Dates that do not exist in a month or year are skipped.',
                         ),
                       ),
                     if (widget.item?.rrule != null)
                       const Padding(
                         padding: EdgeInsets.only(top: 8),
-                        child: Text('La modifica si applica all’intera serie.'),
+                        child: Text('The change applies to the whole series.'),
                       ),
                   ],
                 ],
@@ -745,7 +741,7 @@ class _ItemEditorState extends State<ItemEditor> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Text(
-                      'Fuso: ${widget.zone}',
+                      'Time zone: ${widget.zone}',
                       style: TextStyle(
                         fontSize: 12,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -757,7 +753,7 @@ class _ItemEditorState extends State<ItemEditor> {
                   controller: _location,
                   readOnly: readOnly,
                   decoration: const InputDecoration(
-                    labelText: 'Luogo',
+                    labelText: 'Location',
                     prefixIcon: Icon(Icons.place_outlined),
                   ),
                 ),
@@ -767,7 +763,7 @@ class _ItemEditorState extends State<ItemEditor> {
                   readOnly: readOnly,
                   minLines: 2,
                   maxLines: 5,
-                  decoration: const InputDecoration(labelText: 'Note'),
+                  decoration: const InputDecoration(labelText: 'Notes'),
                 ),
                 if (_error != null)
                   Padding(
@@ -791,14 +787,14 @@ class _ItemEditorState extends State<ItemEditor> {
                       : const Icon(Icons.check),
                   label: const Padding(
                     padding: EdgeInsets.all(12),
-                    child: Text('Salva sul dispositivo'),
+                    child: Text('Save on this device'),
                   ),
                 ),
                 if (widget.onDelete != null && !readOnly)
                   TextButton(
                     onPressed: _busy ? null : _delete,
                     child: Text(
-                      'Elimina',
+                      'Delete',
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
                       ),

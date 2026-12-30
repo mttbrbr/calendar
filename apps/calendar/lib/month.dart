@@ -33,7 +33,7 @@ class MonthView extends StatefulWidget {
 }
 
 class _MonthViewState extends State<MonthView> {
-  static const _weekdays = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
+  static const _weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
   final _clock = CalendarClock();
   late DateTime _first;
   Map<DateTime, List<Color>> _markers = const {};
@@ -198,7 +198,7 @@ class _MonthViewState extends State<MonthView> {
                 ),
               ),
               IconButton(
-                tooltip: 'Nuovo evento in questo giorno',
+                tooltip: 'New event on this day',
                 visualDensity: VisualDensity.compact,
                 onPressed: () => widget.onCreate(selected),
                 icon: const Icon(Icons.add, size: 20),
@@ -236,7 +236,7 @@ class _MonthViewState extends State<MonthView> {
       button: true,
       selected: isSelected,
       label:
-          '${localizations.formatFullDate(day)}${markers.isEmpty ? '' : ', con eventi'}',
+          '${localizations.formatFullDate(day)}${markers.isEmpty ? '' : ', with events'}',
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),

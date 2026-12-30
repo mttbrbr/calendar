@@ -26,11 +26,11 @@ class AccountsPage extends StatelessWidget {
       final muted = TextStyle(fontSize: 13, color: scheme.onSurfaceVariant);
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Account CalDAV'),
+          title: const Text('CalDAV accounts'),
           actions: [
             if (runtime.configured.isNotEmpty)
               IconButton(
-                tooltip: 'Sincronizza ora',
+                tooltip: 'Sync now',
                 onPressed: busy ? null : runtime.synchronize,
                 icon: const Icon(Icons.sync),
               ),
@@ -58,7 +58,7 @@ class AccountsPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     const Text(
-                      'Il tuo calendario, sul tuo server',
+                      'Your calendar, on your server',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 20,
@@ -68,7 +68,7 @@ class AccountsPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Collega Baïkal o un altro server CalDAV. Eventi e attività restano disponibili anche offline.',
+                      'Connect Baïkal or another CalDAV server. Events and tasks stay available offline too.',
                       textAlign: TextAlign.center,
                       style: muted.copyWith(fontSize: 14),
                     ),
@@ -118,11 +118,11 @@ class AccountsPage extends StatelessWidget {
                           ),
                           subtitle: Text(
                             account.endpoint.startsWith('http://')
-                                ? '${account.username} · HTTP senza TLS'
+                                ? '${account.username} · HTTP without TLS'
                                 : account.username,
                           ),
                           trailing: IconButton(
-                            tooltip: 'Aggiorna accesso e calendari',
+                            tooltip: 'Update sign-in and calendars',
                             icon: const Icon(Icons.manage_accounts_outlined),
                             onPressed: busy
                                 ? null
@@ -162,14 +162,14 @@ class AccountsPage extends StatelessWidget {
                               style: const TextStyle(fontSize: 15),
                             ),
                             subtitle: Text(
-                              '${collection.unrestrictedComponents ? 'Eventi e attività' : collection.components.map((c) => c == 'VTODO'
-                                        ? 'Attività'
+                              '${collection.unrestrictedComponents ? 'Events and tasks' : collection.components.map((c) => c == 'VTODO'
+                                        ? 'Tasks'
                                         : c == 'VEVENT'
-                                        ? 'Eventi'
+                                        ? 'Events'
                                         : c).join(' · ')}${!collection.available
-                                  ? ' · Non più disponibile sul server'
+                                  ? ' · No longer available on the server'
                                   : !collection.writable
-                                  ? ' · Sola lettura'
+                                  ? ' · Read-only'
                                   : ''}',
                             ),
                             trailing: collection.writable
@@ -182,9 +182,9 @@ class AccountsPage extends StatelessWidget {
                           ),
                         const Divider(indent: 16, endIndent: 16),
                         SwitchListTile(
-                          title: const Text('Sincronizzazione attiva'),
+                          title: const Text('Sync enabled'),
                           subtitle: const Text(
-                            'In pausa conserva dati e modifiche in attesa.',
+                            'When paused, data and pending changes are kept.',
                           ),
                           value: account.enabled,
                           onChanged: busy
@@ -196,7 +196,7 @@ class AccountsPage extends StatelessWidget {
                                     if (context.mounted) {
                                       _message(
                                         context,
-                                        'Impossibile aggiornare l’account. Riprova.',
+                                        'Could not update the account. Try again.',
                                       );
                                     }
                                   }
@@ -213,9 +213,9 @@ class AccountsPage extends StatelessWidget {
                 child: Card(
                   child: ListTile(
                     leading: Icon(Icons.compare_arrows, color: scheme.error),
-                    title: Text('${runtime.conflicts} conflitti da risolvere'),
+                    title: Text('${runtime.conflicts} conflicts to resolve'),
                     subtitle: const Text(
-                      'Confronta le versioni prima di scegliere.',
+                      'Compare the versions before choosing.',
                     ),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.of(context).push(
@@ -231,7 +231,7 @@ class AccountsPage extends StatelessWidget {
               FilledButton.icon(
                 onPressed: busy ? null : () => _connect(context),
                 icon: const Icon(Icons.add_link),
-                label: const Text('Collega account CalDAV'),
+                label: const Text('Connect CalDAV account'),
               )
             else
               OutlinedButton.icon(
@@ -240,20 +240,20 @@ class AccountsPage extends StatelessWidget {
                 ),
                 onPressed: busy ? null : () => _connect(context),
                 icon: const Icon(Icons.add),
-                label: const Text('Collega account CalDAV'),
+                label: const Text('Connect CalDAV account'),
               ),
             if (runtime.documents.issues.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 20, 4, 0),
                 child: Text(
-                  '${runtime.documents.issues.length} documenti conservati ma non visualizzabili (formato non supportato o UID duplicato). Gli originali restano invariati.',
+                  '${runtime.documents.issues.length} documents kept but not displayable (unsupported format or duplicate UID). The originals are unchanged.',
                   style: muted,
                 ),
               ),
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 20, 4, 0),
               child: Text(
-                'Sincronizza all’apertura, dopo ogni modifica e periodicamente mentre l’app è aperta. Attività con ricorrenze avanzate, blocchi collegati e inviti sono in sola lettura.',
+                'Syncs on opening, after every change and periodically while the app is open. Tasks with advanced recurrence, linked blocks and invitations are read-only.',
                 style: muted.copyWith(fontSize: 12),
               ),
             ),
@@ -325,7 +325,7 @@ class _ConnectAccountPageState extends State<ConnectAccountPage> {
     child: Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.account == null ? 'Collega CalDAV' : 'Aggiorna accesso',
+          widget.account == null ? 'Connect CalDAV' : 'Update sign-in',
         ),
       ),
       body: Form(
@@ -334,7 +334,7 @@ class _ConnectAccountPageState extends State<ConnectAccountPage> {
           padding: const EdgeInsets.all(24),
           children: [
             Text(
-              'Inserisci l’indirizzo del server e le tue credenziali. Per Baïkal basta il dominio: l’app prova anche /dav.php/.',
+              'Enter the server address and your credentials. For Baïkal the domain is enough: the app also tries /dav.php/.',
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -357,8 +357,8 @@ class _ConnectAccountPageState extends State<ConnectAccountPage> {
                 }
                 return !_allowHttp &&
                         (value ?? '').trim().toLowerCase().startsWith('http://')
-                    ? 'Per usare http:// attiva “Connessione HTTP” qui sotto.'
-                    : 'Inserisci l’indirizzo del server, senza credenziali.';
+                    ? 'To use http:// turn on “HTTP connection” below.'
+                    : 'Enter the server address, without credentials.';
               },
             ),
             const SizedBox(height: 4),
@@ -369,11 +369,11 @@ class _ConnectAccountPageState extends State<ConnectAccountPage> {
               onChanged: _busy
                   ? null
                   : (value) => setState(() => _allowHttp = value),
-              title: const Text('Connessione HTTP'),
+              title: const Text('HTTP connection'),
               subtitle: Text(
                 _allowHttp
-                    ? 'Senza TLS. Usala solo su una rete già cifrata, come Tailscale o una VPN: altrimenti la password viaggia in chiaro.'
-                    : 'Per server raggiungibili solo via http://, per esempio tramite Tailscale.',
+                    ? 'Without TLS. Use it only on an already encrypted network, such as Tailscale or a VPN: otherwise the password travels in plain text.'
+                    : 'For servers reachable only over http://, for example through Tailscale.',
               ),
             ),
             const SizedBox(height: 16),
@@ -384,12 +384,12 @@ class _ConnectAccountPageState extends State<ConnectAccountPage> {
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.username],
               decoration: const InputDecoration(
-                labelText: 'Nome utente',
+                labelText: 'Username',
                 prefixIcon: Icon(Icons.person_outline),
               ),
               validator: (value) =>
                   value == null || value.trim().isEmpty || value.contains(':')
-                  ? 'Inserisci un nome utente valido.'
+                  ? 'Enter a valid username.'
                   : null,
             ),
             const SizedBox(height: 16),
@@ -404,7 +404,7 @@ class _ConnectAccountPageState extends State<ConnectAccountPage> {
                 labelText: 'Password',
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: IconButton(
-                  tooltip: _obscure ? 'Mostra password' : 'Nascondi password',
+                  tooltip: _obscure ? 'Show password' : 'Hide password',
                   onPressed: () => setState(() => _obscure = !_obscure),
                   icon: Icon(
                     _obscure
@@ -413,16 +413,15 @@ class _ConnectAccountPageState extends State<ConnectAccountPage> {
                   ),
                 ),
               ),
-              validator: (value) => value == null || value.isEmpty
-                  ? 'Inserisci la password.'
-                  : null,
+              validator: (value) =>
+                  value == null || value.isEmpty ? 'Enter the password.' : null,
               onFieldSubmitted: (_) {
                 if (!_busy) _submit();
               },
             ),
             const SizedBox(height: 16),
             Text(
-              'La password resta nello storage sicuro del dispositivo. Nessun servizio intermedio.',
+              'The password stays in the device’s secure storage. No intermediate service.',
               style: TextStyle(
                 fontSize: 12,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -445,7 +444,7 @@ class _ConnectAccountPageState extends State<ConnectAccountPage> {
                       height: 22,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Connetti e trova calendari'),
+                  : const Text('Connect and find calendars'),
             ),
           ],
         ),
@@ -486,25 +485,25 @@ class _ConflictsPageState extends State<ConflictsPage> {
     final choice = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Scegli la versione'),
+        title: const Text('Choose the version'),
         content: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Sul dispositivo',
+                'On this device',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               Text(previews.$1.$1),
               const Divider(height: 32),
               const Text(
-                'Sul server',
+                'On the server',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               Text(previews.$2.$1),
               const SizedBox(height: 16),
               const Text(
-                'La scelta sostituisce l’altra versione. Se il server cambia ancora, la modifica verrà nuovamente fermata.',
+                'Your choice replaces the other version. If the server changes again, the edit will be stopped again.',
               ),
             ],
           ),
@@ -512,16 +511,16 @@ class _ConflictsPageState extends State<ConflictsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Annulla'),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Usa server'),
+            child: const Text('Use server'),
           ),
           if (previews.$1.$2 && previews.$2.$2)
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Usa dispositivo'),
+              child: const Text('Use device'),
             ),
         ],
       ),
@@ -540,25 +539,25 @@ class _ConflictsPageState extends State<ConflictsPage> {
       if (mounted) setState(() => _conflicts = _read());
     } catch (_) {
       if (mounted) {
-        _message(context, 'Il documento è cambiato. Riapri il conflitto.');
+        _message(context, 'The document has changed. Reopen the conflict.');
       }
     }
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Conflitti')),
+    appBar: AppBar(title: const Text('Conflicts')),
     body: FutureBuilder(
       future: _conflicts,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return const Center(child: Text('Impossibile leggere i conflitti.'));
+          return const Center(child: Text('Could not read the conflicts.'));
         }
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.data!.isEmpty) {
-          return const Center(child: Text('Nessun conflitto da risolvere.'));
+          return const Center(child: Text('No conflicts to resolve.'));
         }
         return ListView(
           children: [
@@ -567,10 +566,10 @@ class _ConflictsPageState extends State<ConflictsPage> {
                 leading: const Icon(Icons.compare_arrows),
                 title: Text(
                   conflict.reason == 'remote-delete'
-                      ? 'Eliminato sul server, modificato qui'
-                      : 'Modificato su più dispositivi',
+                      ? 'Deleted on the server, edited here'
+                      : 'Edited on several devices',
                 ),
-                subtitle: const Text('Confronta le due versioni'),
+                subtitle: const Text('Compare the two versions'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _resolve(resource, conflict),
               ),
@@ -582,7 +581,7 @@ class _ConflictsPageState extends State<ConflictsPage> {
 }
 
 (String, bool) _preview(String? body) {
-  if (body == null) return ('Elemento eliminato', true);
+  if (body == null) return ('Item deleted', true);
   try {
     final p = const IcalendarReader().read(
       body,
@@ -595,7 +594,7 @@ class _ConflictsPageState extends State<ConflictsPage> {
       p.issues.isEmpty,
     );
   } catch (_) {
-    return ('Documento non interpretabile. L’originale è conservato.', false);
+    return ('The document cannot be read. The original is kept.', false);
   }
 }
 

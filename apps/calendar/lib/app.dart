@@ -83,8 +83,8 @@ class _CalendarAppState extends ConsumerState<CalendarApp> {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Calendar',
     debugShowCheckedModeBanner: false,
-    locale: const Locale('it'),
-    supportedLocales: const [Locale('it'), Locale('en')],
+    locale: const Locale('en', 'GB'),
+    supportedLocales: const [Locale('en', 'GB'), Locale('it')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     themeMode: _mode,
     theme: calendarTheme(Brightness.light),
@@ -121,7 +121,7 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
   Map<String, String> get _names => {
     ...calendarNames,
     for (final c in _runtime?.documents.collections ?? <StoredCollection>[])
-      c.id: c.name.isEmpty ? 'Calendario CalDAV' : c.name,
+      c.id: c.name.isEmpty ? 'CalDAV calendar' : c.name,
   };
   bool _isVisible(String id) => calendarNames.containsKey(id)
       ? _visible.contains(id)
@@ -150,7 +150,7 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
 
   DateTime _date = civilDay(DateTime.now());
   int _tab = 0, _days = 3;
-  String _view = '3 giorni';
+  String _view = '3 days';
   String _zone = 'Europe/Rome';
   final Set<String> _visible = {...calendarNames.keys};
   final _clock = CalendarClock();
@@ -174,18 +174,21 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
       _zone = zone!;
     }
     _date = civilDay(_clock.display(CalendarTime.utc(DateTime.now()), _zone));
-    final view = stored['calendar.view'];
-    if (const [
-      'Giorno',
-      '3 giorni',
-      'Settimana',
-      'Mese',
-      'Agenda',
-    ].contains(view)) {
+    // Earlier builds stored the Italian label of the view.
+    final storedView = stored['calendar.view'];
+    final view =
+        const {
+          'Giorno': 'Day',
+          '3 giorni': '3 days',
+          'Settimana': 'Week',
+          'Mese': 'Month',
+        }[storedView] ??
+        storedView;
+    if (const ['Day', '3 days', 'Week', 'Month', 'Agenda'].contains(view)) {
       _view = view!;
-      _days = view == 'Giorno'
+      _days = view == 'Day'
           ? 1
-          : view == 'Settimana'
+          : view == 'Week'
           ? 7
           : 3;
     }
@@ -207,7 +210,7 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
 
   void _movePeriod(int direction) {
     DateTime next;
-    if (_view == 'Mese') {
+    if (_view == 'Month') {
       final month = DateTime.utc(_date.year, _date.month + direction);
       final day = _date.day.clamp(
         1,
@@ -236,13 +239,11 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
       await action();
     } on RevisionConflict {
       if (mounted) {
-        _message('L’elemento è cambiato. Riaprilo per aggiornare la modifica.');
+        _message('The item has changed. Reopen it to update your edit.');
       }
     } catch (_) {
       if (mounted) {
-        _message(
-          'Modifica non salvata. I dati precedenti sono stati conservati.',
-        );
+        _message('Change not saved. The previous data has been kept.');
       }
     }
   }
@@ -283,7 +284,7 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
                   c.components.contains(task ? 'VTODO' : 'VEVENT')))
             c.id: '${_names[c.id]} · CalDAV',
       if (editing != null)
-        editing.calendarId: _names[editing.calendarId] ?? 'Calendario',
+        editing.calendarId: _names[editing.calendarId] ?? 'Calendar',
     };
     final calendars = calendarsFor(task);
     final preferred = (await ref
@@ -350,7 +351,7 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
       SnackBar(
         content: Text(message),
         action: SnackBarAction(
-          label: 'Annulla',
+          label: 'Undo',
           onPressed: () => _perform(() async {
             final reverted = await revertMove(
               ref.read(repositoryProvider),
@@ -358,7 +359,7 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
               after: after,
             );
             if (!reverted && mounted) {
-              _message('L’elemento è cambiato nel frattempo: nulla annullato.');
+              _message('The item changed in the meantime: nothing was undone.');
             }
           }),
         ),
@@ -372,13 +373,13 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
         await ref
             .read(repositoryProvider)
             .save(after, expectedRevision: item.revision);
-        _offerUndo(item, after, 'Durata aggiornata');
+        _offerUndo(item, after, 'Duration updated');
       });
 
   Future<void> _complete(CalendarItem item) => _perform(() async {
     final repository = ref.read(repositoryProvider);
     if (item.rrule != null) {
-      _message('Il completamento delle occorrenze fisse è in verifica.');
+      _message('Completing fixed occurrences is not available yet.');
       return;
     }
     if (item.completionRepeat != null) {
@@ -400,8 +401,8 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
     if (mounted) {
       _message(
         item.completionRepeat == null
-            ? 'Attività aggiornata sul dispositivo'
-            : 'Completata. Prossima scadenza calcolata.',
+            ? 'Task updated on this device'
+            : 'Completed. Next due date calculated.',
       );
     }
   });
@@ -410,14 +411,12 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
     if (item.readOnly) return;
     final repository = ref.read(repositoryProvider);
     if (item.rrule != null) {
-      _message('Apri la serie per scegliere l’occorrenza da modificare.');
+      _message('Open the series to choose the occurrence to edit.');
       return;
     }
     if (item.isTask) {
       if (_runtime?.documents.ownsId(item.id) ?? false) {
-        _message(
-          'I blocchi collegati alle attività CalDAV non sono ancora disponibili.',
-        );
+        _message('Blocks linked to CalDAV tasks are not available yet.');
         return;
       }
       if (item.isCompleted) return;
@@ -431,7 +430,7 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
             resolveLinkedTask(e, items) == null,
       )) {
         _message(
-          'Verifica o rimuovi il blocco con collegamento ambiguo prima di ripianificare.',
+          'Check or remove the block with an ambiguous link before rescheduling.',
         );
         return;
       }
@@ -488,7 +487,7 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
         ),
       );
       await repository.save(after, expectedRevision: item.revision);
-      _offerUndo(item, after, 'Evento spostato');
+      _offerUndo(item, after, 'Event moved');
     }
     unawaited(HapticFeedback.selectionClick());
   });
@@ -557,7 +556,7 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
               const Padding(
                 padding: EdgeInsets.fromLTRB(20, 8, 20, 4),
                 child: Text(
-                  'I tuoi calendari',
+                  'Your calendars',
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
@@ -565,20 +564,20 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
                   ),
                 ),
               ),
-              const _SectionLabel('Sul dispositivo'),
+              const _SectionLabel('On this device'),
               for (final entry in calendarNames.entries) calendar(entry),
               if (remote.isNotEmpty) ...[
-                const _SectionLabel('Server CalDAV'),
+                const _SectionLabel('CalDAV servers'),
                 for (final entry in remote) calendar(entry),
               ],
-              const _SectionLabel('Impostazioni'),
+              const _SectionLabel('Settings'),
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20),
                 leading: const Icon(Icons.cloud_outlined),
-                title: const Text('Account CalDAV'),
+                title: const Text('CalDAV accounts'),
                 subtitle: Text(
                   _runtime == null || _runtime.configured.isEmpty
-                      ? 'Collega Baïkal o un altro server'
+                      ? 'Connect Baïkal or another server'
                       : _runtime.label,
                 ),
                 trailing: const Icon(Icons.chevron_right),
@@ -590,14 +589,14 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20),
                 leading: const Icon(Icons.public),
-                title: const Text('Fuso orario'),
+                title: const Text('Time zone'),
                 subtitle: Text(_zone.replaceAll('_', ' ')),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () async {
                   final value = await showDialog<String>(
                     context: context,
                     builder: (context) => SimpleDialog(
-                      title: const Text('Fuso orario'),
+                      title: const Text('Time zone'),
                       children: [
                         RadioGroup<String>(
                           groupValue: _zone,
@@ -633,13 +632,13 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
                       ? Icons.light_mode_outlined
                       : Icons.dark_mode_outlined,
                 ),
-                title: const Text('Cambia tema'),
+                title: const Text('Change theme'),
                 onTap: () => _perform(widget.onTheme),
               ),
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20),
                 leading: const Icon(Icons.inventory_2_outlined),
-                title: const Text('Backup e ripristino'),
+                title: const Text('Backup and restore'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () {
                   final repository = ref.read(repositoryProvider);
@@ -661,7 +660,7 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
                 child: Text(
-                  'Funziona anche offline: le modifiche vengono salvate sul dispositivo e inviate al server appena possibile.',
+                  'Works offline too: changes are saved on the device and sent to the server as soon as possible.',
                   style: TextStyle(
                     fontSize: 12,
                     color: scheme.onSurfaceVariant,
@@ -683,28 +682,22 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
     );
     for (final entry in [
       (
-        title: 'Uno spazio per le tue idee',
+        title: 'A space for your ideas',
         day: 0,
         hour: 9,
         minutes: 60,
         calendar: 'personal',
       ),
+      (title: 'Focus time', day: 0, hour: 11, minutes: 90, calendar: 'work'),
       (
-        title: 'Concentrazione',
-        day: 0,
-        hour: 11,
-        minutes: 90,
-        calendar: 'work',
-      ),
-      (
-        title: 'Pranzo con Giulia',
+        title: 'Lunch with Giulia',
         day: 1,
         hour: 13,
         minutes: 60,
         calendar: 'personal',
       ),
       (
-        title: 'Rivedere il progetto',
+        title: 'Review the project',
         day: 2,
         hour: 10,
         minutes: 45,
@@ -740,7 +733,7 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
         uid: '$id@calendar.invalid',
         calendarId: 'tasks',
         kind: ItemKind.task,
-        title: 'Preparare la presentazione',
+        title: 'Prepare the presentation',
         estimatedMinutes: 45,
       ),
     );
@@ -754,9 +747,9 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
     if (!mounted) return;
     setState(() {
       _view = value;
-      _days = value == 'Giorno'
+      _days = value == 'Day'
           ? 1
-          : value == 'Settimana'
+          : value == 'Week'
           ? 7
           : 3;
     });
@@ -796,7 +789,7 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
     final status = runtime == null || runtime.configured.isEmpty
         ? null
         : runtime.label;
-    final title = _tab == 0 ? localizations.formatMonthYear(_date) : 'Attività';
+    final title = _tab == 0 ? localizations.formatMonthYear(_date) : 'Tasks';
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: status == null ? 60 : 68,
@@ -842,13 +835,13 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
           if (runtime != null)
             IconButton(
               tooltip: runtime.configured.isEmpty
-                  ? 'Collega CalDAV'
-                  : 'Account e sincronizzazione',
+                  ? 'Connect CalDAV'
+                  : 'Accounts and sync',
               onPressed: _accounts,
               icon: Icon(_syncIcon),
             ),
           IconButton(
-            tooltip: 'Cerca',
+            tooltip: 'Search',
             onPressed: () => showSearch<void>(
               context: context,
               delegate: ItemSearch(
@@ -864,7 +857,7 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
             icon: const Icon(Icons.search),
           ),
           IconButton(
-            tooltip: 'Calendari e impostazioni',
+            tooltip: 'Calendars and settings',
             onPressed: _calendars,
             icon: const Icon(Icons.tune),
           ),
@@ -874,9 +867,7 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
       body: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => const Center(
-          child: Text(
-            'Archivio non disponibile. I dati sono stati conservati.',
-          ),
+          child: Text('Storage unavailable. Your data has been kept.'),
         ),
         data: (_) => Column(
           children: [
@@ -899,7 +890,7 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
                   key: ValueKey(
                     _tab == 1
                         ? 'tasks'
-                        : _view == 'Mese' || _view == 'Agenda'
+                        : _view == 'Month' || _view == 'Agenda'
                         ? _view
                         : 'timeline',
                   ),
@@ -907,7 +898,7 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
                       ? _tasks(items)
                       : _view == 'Agenda'
                       ? _agenda(items)
-                      : _view == 'Mese'
+                      : _view == 'Month'
                       ? _month(items)
                       : TimelineView(
                           series: _series,
@@ -936,14 +927,14 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
                 child: TextButton.icon(
                   onPressed: _demo,
                   icon: const Icon(Icons.auto_awesome_outlined, size: 16),
-                  label: const Text('Esplora con dati di esempio'),
+                  label: const Text('Explore with sample data'),
                 ),
               ),
           ],
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        tooltip: _tab == 1 ? 'Nuova attività' : 'Nuovo evento',
+        tooltip: _tab == 1 ? 'New task' : 'New event',
         onPressed: () => _edit(task: _tab == 1),
         child: const Icon(Icons.add, size: 28),
       ),
@@ -959,12 +950,12 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
             NavigationDestination(
               icon: Icon(Icons.calendar_today_outlined),
               selectedIcon: Icon(Icons.calendar_today),
-              label: 'Calendario',
+              label: 'Calendar',
             ),
             NavigationDestination(
               icon: Icon(Icons.check_circle_outline),
               selectedIcon: Icon(Icons.check_circle),
-              label: 'Attività',
+              label: 'Tasks',
             ),
           ],
         ),
@@ -985,8 +976,8 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
     if (tasks.isEmpty) {
       return const _Empty(
         Icons.check_circle_outline,
-        'Nessuna attività',
-        'Aggiungi un’attività: potrai decidere più tardi quando dedicarle tempo.',
+        'No tasks',
+        'Add a task: you can decide later when to spend time on it.',
       );
     }
     final open = tasks.where((t) => !t.isCompleted).toList();
@@ -994,9 +985,9 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
     final history = items.where((e) => e.kind == ItemKind.completion).toList();
     Widget row(CalendarItem task) {
       final details = [
-        if (task.due != null) 'Scade ${_label(task.due!, item: task)}',
+        if (task.due != null) 'Due ${_label(task.due!, item: task)}',
         if (task.estimatedMinutes != null) '${task.estimatedMinutes} min',
-        if (task.completionRepeat != null) 'Si ripete',
+        if (task.completionRepeat != null) 'Repeats',
       ];
       final color = itemColor(task);
       // Swiping right completes (or reopens) without opening the task.
@@ -1027,7 +1018,7 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
               ),
               const SizedBox(width: 8),
               Text(
-                task.isCompleted ? 'Riapri' : 'Completa',
+                task.isCompleted ? 'Reopen' : 'Complete',
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w600,
@@ -1084,7 +1075,7 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
                   ),
                 ),
                 PopupMenuButton<String>(
-                  tooltip: 'Azioni attività',
+                  tooltip: 'Task actions',
                   icon: Icon(Icons.more_horiz, color: scheme.onSurfaceVariant),
                   onSelected: (value) {
                     if (value == 'edit') {
@@ -1095,11 +1086,11 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
                     }
                   },
                   itemBuilder: (_) => [
-                    const PopupMenuItem(value: 'edit', child: Text('Modifica')),
+                    const PopupMenuItem(value: 'edit', child: Text('Edit')),
                     if (!task.isCompleted)
                       const PopupMenuItem(
                         value: 'plan',
-                        child: Text('Pianifica nella timeline'),
+                        child: Text('Schedule on the timeline'),
                       ),
                   ],
                 ),
@@ -1115,11 +1106,11 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
       children: [
         for (final task in open) row(task),
         if (done.isNotEmpty) ...[
-          _SectionLabel('Completate · ${done.length}'),
+          _SectionLabel('Completed · ${done.length}'),
           for (final task in done) row(task),
         ],
         if (history.isNotEmpty) ...[
-          const _SectionLabel('Cronologia'),
+          const _SectionLabel('History'),
           for (final item in history)
             ListTile(
               leading: const Icon(Icons.task_alt, size: 20),
@@ -1160,7 +1151,7 @@ class _CalendarHomeState extends ConsumerState<CalendarHome>
       setState(() {
         _date = civilDay(day);
         _tab = 0;
-        _view = '3 giorni';
+        _view = '3 days';
         _days = 3;
       });
     }
@@ -1205,7 +1196,7 @@ class _Toolbar extends StatelessWidget {
   final String view;
   final VoidCallback onToday, onPrevious, onNext;
   final ValueChanged<String> onView;
-  static const views = ['Giorno', '3 giorni', 'Settimana', 'Mese', 'Agenda'];
+  static const views = ['Day', '3 days', 'Week', 'Month', 'Agenda'];
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -1218,7 +1209,7 @@ class _Toolbar extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: PopupMenuButton<String>(
                 key: const ValueKey('view-switcher'),
-                tooltip: 'Cambia vista',
+                tooltip: 'Change view',
                 initialValue: view,
                 position: PopupMenuPosition.under,
                 onSelected: onView,
@@ -1269,17 +1260,17 @@ class _Toolbar extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: const Text('Oggi'),
+              child: const Text('Today'),
             ),
           ),
           const SizedBox(width: 4),
           IconButton(
-            tooltip: 'Periodo precedente',
+            tooltip: 'Previous period',
             onPressed: onPrevious,
             icon: const Icon(Icons.chevron_left),
           ),
           IconButton(
-            tooltip: 'Periodo successivo',
+            tooltip: 'Next period',
             onPressed: onNext,
             icon: const Icon(Icons.chevron_right),
           ),
@@ -1380,7 +1371,7 @@ class ItemSearch extends SearchDelegate<void> {
     this.onOpen, [
     this.names = calendarNames,
     this.when,
-  ]) : super(searchFieldLabel: 'Eventi, attività, luoghi');
+  ]) : super(searchFieldLabel: 'Events, tasks, places');
   final LocalCalendarRepository repository;
   final Future<void> Function(CalendarItem) onOpen;
   final Map<String, String> names;
@@ -1390,7 +1381,7 @@ class ItemSearch extends SearchDelegate<void> {
   @override
   List<Widget> buildActions(BuildContext context) => [
     IconButton(
-      tooltip: 'Cancella ricerca',
+      tooltip: 'Clear search',
       onPressed: () => query = '',
       icon: const Icon(Icons.close),
     ),
@@ -1401,47 +1392,48 @@ class ItemSearch extends SearchDelegate<void> {
   @override
   Widget buildResults(BuildContext context) => buildSuggestions(context);
   @override
-  Widget buildSuggestions(
-    BuildContext context,
-  ) => FutureBuilder<List<CalendarItem>>(
-    future: repository.search(query),
-    builder: (context, state) {
-      if (state.hasError) {
-        return const Center(child: Text('Ricerca non disponibile.'));
-      }
-      if (!state.hasData) {
-        return const Center(child: CircularProgressIndicator());
-      }
-      final items = state.data!
-          .where((e) => e.kind != ItemKind.completion)
-          .toList();
-      if (items.isEmpty) {
-        return const Center(child: Text('Nessun risultato sul dispositivo'));
-      }
-      return ListView(
-        children: [
-          for (final item in items)
-            ListTile(
-              leading: Icon(
-                item.isTask ? Icons.check_circle_outline : Icons.event_outlined,
-                color: itemColor(item),
-              ),
-              title: Text(item.title),
-              subtitle: Text(
-                [
-                  ?when?.call(item),
-                  item.location.isEmpty
-                      ? names[item.calendarId] ?? ''
-                      : item.location,
-                ].where((part) => part.isNotEmpty).join(' · '),
-              ),
-              onTap: () {
-                close(context, null);
-                unawaited(onOpen(item));
-              },
-            ),
-        ],
+  Widget buildSuggestions(BuildContext context) =>
+      FutureBuilder<List<CalendarItem>>(
+        future: repository.search(query),
+        builder: (context, state) {
+          if (state.hasError) {
+            return const Center(child: Text('Search unavailable.'));
+          }
+          if (!state.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final items = state.data!
+              .where((e) => e.kind != ItemKind.completion)
+              .toList();
+          if (items.isEmpty) {
+            return const Center(child: Text('No results on this device'));
+          }
+          return ListView(
+            children: [
+              for (final item in items)
+                ListTile(
+                  leading: Icon(
+                    item.isTask
+                        ? Icons.check_circle_outline
+                        : Icons.event_outlined,
+                    color: itemColor(item),
+                  ),
+                  title: Text(item.title),
+                  subtitle: Text(
+                    [
+                      ?when?.call(item),
+                      item.location.isEmpty
+                          ? names[item.calendarId] ?? ''
+                          : item.location,
+                    ].where((part) => part.isNotEmpty).join(' · '),
+                  ),
+                  onTap: () {
+                    close(context, null);
+                    unawaited(onOpen(item));
+                  },
+                ),
+            ],
+          );
+        },
       );
-    },
-  );
 }

@@ -80,9 +80,9 @@ class _CalendarAgendaState extends State<CalendarAgenda> {
     }
 
     final prefix = row.deadline
-        ? 'Scadenza · '
+        ? 'Due · '
         : row.allDay
-        ? 'Tutto il giorno · '
+        ? 'All day · '
         : '';
     var result = '$prefix${time(row.when)}';
     if (row.end case final end?) {
@@ -132,10 +132,10 @@ class _CalendarAgendaState extends State<CalendarAgenda> {
     final String lead;
     String? trail;
     if (row.deadline) {
-      lead = 'Scade';
+      lead = 'Due';
       trail = row.allDay ? null : _clockTime(context, row, row.when);
     } else if (row.allDay) {
-      lead = 'Giornata';
+      lead = 'All day';
     } else {
       lead = _clockTime(context, row, row.when);
       if (row.end case final end?) trail = _clockTime(context, row, end);
@@ -143,7 +143,7 @@ class _CalendarAgendaState extends State<CalendarAgenda> {
     final details = [
       if (row.item.location.isNotEmpty) row.item.location,
       if (row.end != null && _label(context, row).contains('→'))
-        'fino a ${_label(context, row).split('→ ').last}',
+        'until ${_label(context, row).split('→ ').last}',
     ];
     return Semantics(
       key: ValueKey('agenda-${row.master.id}/${row.key}'),
@@ -215,7 +215,7 @@ class _CalendarAgendaState extends State<CalendarAgenda> {
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: Tooltip(
-                      message: 'Ricorrente · modifica serie',
+                      message: 'Recurring · edit series',
                       child: Icon(
                         Icons.repeat,
                         size: 16,
@@ -252,9 +252,9 @@ class _CalendarAgendaState extends State<CalendarAgenda> {
         padding: EdgeInsets.fromLTRB(16, first ? 4 : 20, 16, 4),
         child: Text(
           day == today
-              ? 'Oggi · $label'
+              ? 'Today · $label'
               : day == today.add(const Duration(days: 1))
-              ? 'Domani · $label'
+              ? 'Tomorrow · $label'
               : label,
           style: TextStyle(
             fontSize: 13,
@@ -271,7 +271,7 @@ class _CalendarAgendaState extends State<CalendarAgenda> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Text(
-              'Alcune ricorrenze non sono visualizzabili in questo intervallo.',
+              'Some recurrences cannot be shown in this range.',
               key: const ValueKey('projection-warning'),
               style: TextStyle(fontSize: 12, color: scheme.error),
             ),
@@ -283,8 +283,8 @@ class _CalendarAgendaState extends State<CalendarAgenda> {
                     padding: const EdgeInsets.all(24),
                     child: Text(
                       widget.showRange
-                          ? 'Nessun evento nei prossimi ${widget.days} giorni.'
-                          : 'Nessun evento.',
+                          ? 'No events in the next ${widget.days} days.'
+                          : 'No events.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: scheme.onSurfaceVariant),
                     ),

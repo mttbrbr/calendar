@@ -31,7 +31,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp(
-        locale: const Locale('it'),
+        locale: const Locale('en', 'GB'),
         supportedLocales: const [Locale('it')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: Scaffold(body: child),
@@ -144,10 +144,10 @@ void main() {
       expect(find.text(crossing.title), findsOneWidget);
       expect(find.text(before.title), findsNothing);
       expect(
-        find.bySemanticsLabel('Deadline today, Scadenza · 26/10/2026'),
+        find.bySemanticsLabel('Deadline today, Due · 26/10/2026'),
         findsOneWidget,
       );
-      expect(find.text('Scade'), findsOneWidget);
+      expect(find.text('Due'), findsOneWidget);
       expect(find.textContaining('00:30'), findsOneWidget);
     },
   );
@@ -167,7 +167,7 @@ void main() {
       await launch(tester, agenda([recurring]));
       expect(find.text(recurring.title), findsOneWidget);
       expect(
-        find.bySemanticsLabel(RegExp('Tutto il giorno · 26/10/2026')),
+        find.bySemanticsLabel(RegExp('All day · 26/10/2026')),
         findsOneWidget,
       );
     },
@@ -187,7 +187,7 @@ void main() {
     );
     CalendarItem? opened;
     await launch(tester, timeline([first, second], (item) => opened = item));
-    await tester.tap(find.text('2 tutto il giorno'));
+    await tester.tap(find.text('2 all day'));
     await tester.pumpAndSettle();
     expect(find.text(first.title), findsOneWidget);
     expect(find.text(second.title), findsOneWidget);
@@ -251,7 +251,7 @@ void main() {
         ),
       );
       Finder day(int d, {bool marked = true}) => find.bySemanticsLabel(
-        RegExp('^\\S+ $d ottobre 2026${marked ? ', con eventi' : r'$'}'),
+        RegExp('^\\S+ $d ottobre 2026${marked ? ', with events' : r'$'}'),
       );
       // Weekly occurrences on the 5th, 12th and 19th, not the 26th.
       for (final d in [5, 12, 19]) {

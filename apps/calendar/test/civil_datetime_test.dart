@@ -99,7 +99,7 @@ void main() {
       find.byType(TextFormField).first,
       'Civil time regression',
     );
-    await tester.tap(find.text('Inizio'));
+    await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
@@ -113,8 +113,8 @@ void main() {
     await tester.enterText(fields.at(1), '30');
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Salva sul dispositivo'));
-    await tester.tap(find.text('Salva sul dispositivo'));
+    await tester.ensureVisible(find.text('Save on this device'));
+    await tester.tap(find.text('Save on this device'));
     await tester.pumpAndSettle();
     expect(saved!.start!.value, DateTime.utc(2026, 3, 29, 2, 30));
     expect(saved!.end!.value, DateTime.utc(2026, 3, 29, 3));

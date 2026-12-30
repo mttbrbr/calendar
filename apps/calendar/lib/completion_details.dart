@@ -28,20 +28,18 @@ class CompletionDetails extends StatelessWidget {
             Text(item.title, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 12),
             Text(
-              'Completata il ${localizations.formatFullDate(completed)} alle ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(completed), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context))}',
+              'Completed on ${localizations.formatFullDate(completed)} at ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(completed), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context))}',
             ),
             if (item.description.isNotEmpty) ...[
               const SizedBox(height: 16),
               Text(item.description),
             ],
             const SizedBox(height: 20),
-            const Text(
-              'Questa registrazione conserva il completamento dell’attività.',
-            ),
+            const Text('This record keeps the completion of the task.'),
             const SizedBox(height: 20),
             FilledButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Chiudi'),
+              child: const Text('Close'),
             ),
           ],
         ),

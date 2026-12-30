@@ -20,7 +20,7 @@ final class NativeBackupDocuments implements BackupDocuments {
           fileName: 'calendar-$day.calendar.json',
           bytes: Uint8List.fromList(utf8.encode(source)),
           mimeType: 'application/json',
-          dialogTitle: 'Salva una copia di Calendar',
+          dialogTitle: 'Save a copy of Calendar',
         ) !=
         null;
   }
@@ -28,7 +28,7 @@ final class NativeBackupDocuments implements BackupDocuments {
   @override
   Future<String?> open() async {
     final file = await FilePicker.pickFile(
-      dialogTitle: 'Apri un backup di Calendar',
+      dialogTitle: 'Open a Calendar backup',
       type: FileType.custom,
       allowedExtensions: ['json'],
     );
@@ -84,7 +84,8 @@ class _BackupPageState extends State<BackupPage> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _message = 'Impossibile verificare l’archivio. Riapri questa schermata per riprovare.';
+          _message =
+              'Could not check the storage. Reopen this screen to try again.';
           _failed = true;
         });
       }
@@ -104,15 +105,14 @@ class _BackupPageState extends State<BackupPage> {
     } on FormatException {
       if (mounted) {
         setState(() {
-          _message = 'Il file non è un backup valido di Calendar o supera il limite di 64 MB.';
+          _message = 'The file is not a valid Calendar backup or exceeds the 64 MB limit.';
           _failed = true;
         });
       }
     } catch (_) {
       if (mounted) {
         setState(() {
-          _message =
-              'Operazione non riuscita. I dati presenti sono stati conservati.';
+          _message = 'Operation failed. Your existing data has been kept.';
           _failed = true;
         });
       }
@@ -125,7 +125,7 @@ class _BackupPageState extends State<BackupPage> {
     final source = await widget.repository.exportLocalBackup();
     final saved = await widget.documents.save(source);
     if (mounted && saved) {
-      setState(() => _message = 'Copia salvata nella posizione scelta.');
+      setState(() => _message = 'Copy saved in the chosen location.');
     }
   });
   Future<void> _restore() => _run(() async {
@@ -143,18 +143,18 @@ class _BackupPageState extends State<BackupPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Ripristinare questa copia?'),
+        title: const Text('Restore this copy?'),
         content: Text(
-          '${summary.events} eventi\n${summary.tasks} attività\n${summary.blocks} blocchi pianificati\n${summary.completions} completamenti\n\nSaranno ripristinate anche le preferenze.',
+          '${summary.events} events\n${summary.tasks} tasks\n${summary.blocks} scheduled blocks\n${summary.completions} completions\n\nPreferences will be restored too.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Annulla'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Ripristina'),
+            child: const Text('Restore'),
           ),
         ],
       ),
@@ -172,7 +172,7 @@ class _BackupPageState extends State<BackupPage> {
       setState(() {
         _fresh = false;
         _message =
-            'Ripristino completato: ${summary.total} ${summary.total == 1 ? 'elemento' : 'elementi'}.${preferencesLoaded ? '' : ' Riapri Calendar per caricare le preferenze.'}';
+            'Restore complete: ${summary.total} ${summary.total == 1 ? 'item' : 'items'}.${preferencesLoaded ? '' : ' Reopen Calendar to load the preferences.'}';
       });
     }
   });
@@ -180,37 +180,37 @@ class _BackupPageState extends State<BackupPage> {
   Widget build(BuildContext context) => PopScope(
     canPop: !_busy,
     child: Scaffold(
-      appBar: AppBar(title: const Text('Backup e ripristino')),
+      appBar: AppBar(title: const Text('Backup and restore')),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
           const Icon(Icons.inventory_2_outlined, size: 40),
           const SizedBox(height: 20),
           Text(
-            'Una copia nelle tue mani',
+            'A copy in your hands',
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: 12),
           const Text(
-            'Esporta eventi, attività, blocchi pianificati, cronologia e preferenze. Il file contiene i tuoi dati in chiaro: scegli dove conservarlo.',
+            'Export events, tasks, scheduled blocks, history and preferences. The file contains your data in plain text: choose where to keep it.',
           ),
           const SizedBox(height: 24),
           FilledButton.icon(
             onPressed: _busy ? null : _export,
             icon: const Icon(Icons.file_download_outlined),
-            label: const Text('Esporta una copia'),
+            label: const Text('Export a copy'),
           ),
           const SizedBox(height: 24),
           const Divider(),
           const SizedBox(height: 16),
           const Text(
-            'Il ripristino è disponibile in un archivio nuovo. Un archivio già utilizzato viene conservato senza sovrascriverlo.',
+            'Restore is available in new, empty storage. Storage already in use is kept and never overwritten.',
           ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
             onPressed: _busy || !_fresh ? null : _restore,
             icon: const Icon(Icons.file_upload_outlined),
-            label: const Text('Apri un backup'),
+            label: const Text('Open a backup'),
           ),
           if (_busy && !_confirming)
             const Padding(

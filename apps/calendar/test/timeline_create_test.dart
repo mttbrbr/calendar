@@ -197,11 +197,11 @@ void main() {
     await launch(tester, items: [meeting]);
     await tester.tap(find.text('Meeting'));
     await tester.pump();
-    expect(find.bySemanticsLabel('Ridimensiona evento'), findsOneWidget);
+    expect(find.bySemanticsLabel('Resize event'), findsOneWidget);
     final at = await origin(tester);
     await tester.tapAt(at(4 * 60));
     await tester.pump();
-    expect(find.bySemanticsLabel('Ridimensiona evento'), findsNothing);
+    expect(find.bySemanticsLabel('Resize event'), findsNothing);
     expect(created, isEmpty);
   });
 }

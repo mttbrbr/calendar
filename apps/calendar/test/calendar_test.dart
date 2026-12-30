@@ -91,11 +91,11 @@ void main() {
     tester,
   ) async {
     await launch(tester);
-    expect(find.text('3 giorni'), findsOneWidget);
+    expect(find.text('3 days'), findsOneWidget);
     // Without an account no sync status competes with the month title.
-    expect(find.text('Esplora con dati di esempio'), findsOneWidget);
+    expect(find.text('Explore with sample data'), findsOneWidget);
     expect(find.byIcon(Icons.cloud_outlined), findsNothing);
-    expect(find.byTooltip('Nuovo evento'), findsOneWidget);
+    expect(find.byTooltip('New event'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await disposeApp(tester);
   });
@@ -107,7 +107,7 @@ void main() {
         uid: 'restored@example.test',
         calendarId: 'personal',
         kind: ItemKind.task,
-        title: 'Attività ripristinata',
+        title: 'Restored task',
       );
       final source = jsonEncode({
         'format': 'calendar-local-backup',
@@ -121,16 +121,16 @@ void main() {
         },
       });
       await launch(tester, documents: _BackupDocuments(source));
-      await tester.tap(find.byTooltip('Calendari e impostazioni'));
+      await tester.tap(find.byTooltip('Calendars and settings'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Backup e ripristino'));
-      await tester.tap(find.text('Backup e ripristino'));
+      await tester.ensureVisible(find.text('Backup and restore'));
+      await tester.tap(find.text('Backup and restore'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Apri un backup'));
+      await tester.tap(find.text('Open a backup'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Ripristina'));
+      await tester.tap(find.text('Restore'));
       await tester.pumpAndSettle();
-      expect(find.text('Ripristino completato: 1 elemento.'), findsOneWidget);
+      expect(find.text('Restore complete: 1 item.'), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(
@@ -138,9 +138,9 @@ void main() {
         ThemeMode.dark,
       );
       expect(find.text('Agenda'), findsOneWidget);
-      await tester.tap(find.text('Attività'));
+      await tester.tap(find.text('Tasks'));
       await tester.pumpAndSettle();
-      expect(find.text('Attività ripristinata'), findsOneWidget);
+      expect(find.text('Restored task'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await disposeApp(tester);
     },
@@ -149,17 +149,17 @@ void main() {
     tester,
   ) async {
     await launch(tester);
-    await tester.tap(find.byTooltip('Nuovo evento'));
+    await tester.tap(find.byTooltip('New event'));
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Titolo'),
-      'Appuntamento di prova',
+      find.widgetWithText(TextFormField, 'Title'),
+      'Test appointment',
     );
-    await tester.ensureVisible(find.text('Salva sul dispositivo'));
-    await tester.tap(find.text('Salva sul dispositivo'));
+    await tester.ensureVisible(find.text('Save on this device'));
+    await tester.tap(find.text('Save on this device'));
     await tester.pumpAndSettle();
     final items = await repository.readItems();
-    expect(items.single.title, 'Appuntamento di prova');
+    expect(items.single.title, 'Test appointment');
     expect(items.single.kind, ItemKind.event);
     expect(tester.takeException(), isNull);
     await disposeApp(tester);
@@ -171,14 +171,14 @@ void main() {
         uid: 'task',
         calendarId: 'tasks',
         kind: ItemKind.task,
-        title: 'Preparare slide',
+        title: 'Prepare slides',
         estimatedMinutes: 45,
       ),
     );
     await launch(tester);
-    await tester.tap(find.text('Attività'));
+    await tester.tap(find.text('Tasks'));
     await tester.pumpAndSettle();
-    expect(find.text('Preparare slide'), findsOneWidget);
+    expect(find.text('Prepare slides'), findsOneWidget);
     await tester.tap(find.byType(Checkbox));
     await tester.pumpAndSettle();
     expect((await repository.readItems()).single.isCompleted, isTrue);
@@ -189,9 +189,9 @@ void main() {
     tester,
   ) async {
     await launch(tester, width: 360);
-    await tester.tap(find.byTooltip('Calendari e impostazioni'));
+    await tester.tap(find.byTooltip('Calendars and settings'));
     await tester.pumpAndSettle();
-    expect(find.text('I tuoi calendari'), findsOneWidget);
+    expect(find.text('Your calendars'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await disposeApp(tester);
   });
@@ -206,11 +206,7 @@ void main() {
           uid: 'event$i',
           calendarId: i == 1 ? 'work' : 'personal',
           kind: ItemKind.event,
-          title: [
-            'Uno spazio per le idee',
-            'Concentrazione',
-            'Pranzo con Giulia',
-          ][i],
+          title: ['A space for ideas', 'Focus time', 'Lunch with Giulia'][i],
           start: CalendarTime.civil(
             DateTime(today.year, today.month, today.day + i, 9 + i),
             tzid: 'Europe/Rome',
@@ -223,7 +219,7 @@ void main() {
       );
     }
     await launch(tester);
-    expect(find.text('Concentrazione'), findsOneWidget);
+    expect(find.text('Focus time'), findsOneWidget);
     expect(tester.takeException(), isNull);
     if (Platform.environment['CALENDAR_CAPTURE'] case final String path) {
       final render = captureKey.currentContext!.findRenderObject();
@@ -242,9 +238,9 @@ void main() {
   testWidgets('large text retains access to calendar settings', (tester) async {
     await launch(tester, width: 375, textScale: 2);
     expect(tester.takeException(), isNull);
-    await tester.tap(find.byTooltip('Calendari e impostazioni'));
+    await tester.tap(find.byTooltip('Calendars and settings'));
     await tester.pumpAndSettle();
-    expect(find.text('I tuoi calendari'), findsOneWidget);
+    expect(find.text('Your calendars'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await disposeApp(tester);
   });
@@ -253,7 +249,7 @@ void main() {
     tester,
   ) async {
     await repository.writePreference('appearance.theme', 'dark');
-    await repository.writePreference('calendar.view', 'Giorno');
+    await repository.writePreference('calendar.view', 'Day');
     await repository.writePreference('calendar.zone', 'UTC');
     await repository.writePreference('calendar.visible', '["work"]');
     await launch(tester);
@@ -261,13 +257,13 @@ void main() {
       tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
       ThemeMode.dark,
     );
-    expect(find.text('Giorno'), findsOneWidget);
-    await tester.tap(find.byTooltip('Calendari e impostazioni'));
+    expect(find.text('Day'), findsOneWidget);
+    await tester.tap(find.byTooltip('Calendars and settings'));
     await tester.pumpAndSettle();
     expect(
       tester
           .widget<CheckboxListTile>(
-            find.widgetWithText(CheckboxListTile, 'Personale'),
+            find.widgetWithText(CheckboxListTile, 'Personal'),
           )
           .value,
       isFalse,
@@ -275,7 +271,7 @@ void main() {
     expect(
       tester
           .widget<CheckboxListTile>(
-            find.widgetWithText(CheckboxListTile, 'Lavoro'),
+            find.widgetWithText(CheckboxListTile, 'Work'),
           )
           .value,
       isTrue,
@@ -292,17 +288,17 @@ void main() {
         uid: 'task',
         calendarId: 'tasks',
         kind: ItemKind.task,
-        title: 'Preparare slide',
+        title: 'Prepare slides',
       ),
     );
     await launch(tester);
-    await tester.tap(find.text('Attività'));
+    await tester.tap(find.text('Tasks'));
     await tester.pumpAndSettle();
-    await tester.drag(find.text('Preparare slide'), const Offset(300, 0));
+    await tester.drag(find.text('Prepare slides'), const Offset(300, 0));
     await tester.pumpAndSettle();
     expect((await repository.readItems()).single.isCompleted, isTrue);
-    expect(find.text('Preparare slide'), findsOneWidget);
-    expect(find.text('Nuova attività'), findsNothing);
+    expect(find.text('Prepare slides'), findsOneWidget);
+    expect(find.text('New task'), findsNothing);
     expect(tester.takeException(), isNull);
     await disposeApp(tester);
   });
@@ -338,7 +334,7 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Titolo'),
+      find.widgetWithText(TextFormField, 'Title'),
       'Corsa',
     );
     await tester.testTextInput.receiveAction(TextInputAction.done);

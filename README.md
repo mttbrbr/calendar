@@ -1,67 +1,69 @@
-# Calendar
+<p align="center"><img src="docs/images/icon.png" width="96" alt="Calendar icon"></p>
+<h1 align="center">Calendar</h1>
+<p align="center">An offline-first Flutter calendar for Android 12+ and iOS 18+ that needs no account<br>and syncs directly with CalDAV / Baïkal.</p>
 
-Calendario Flutter per Android 12+ e iOS 18+, progettato per funzionare senza
-account e sincronizzarsi direttamente con CalDAV/Baïkal.
+<p align="center">
+  <img src="docs/images/days.webp" width="260" alt="Three-day view">
+  <img src="docs/images/month.webp" width="260" alt="Month view with the agenda of the selected day">
+</p>
+<p align="center"><sub>Screenshots use the built-in sample data.</sub></p>
 
-**Stato: prima implementazione di sviluppo, non MVP pronto al rilascio.**
-L'app gestisce dati locali e account CalDAV direttamente dall’interfaccia:
-discovery, calendari remoti, modifiche offline e sincronizzazione bidirezionale
-di eventi e attività semplici. Le funzioni remote avanzate restano protette. Lo stato delle milestone è in [docs/status.md](docs/status.md).
+**Status: first development implementation, not a release-ready MVP.**
+The app manages local data and CalDAV accounts from its interface: discovery, remote calendars,
+offline changes and two-way sync of simple events and tasks. Advanced remote features stay
+protected. Milestones are tracked in [docs/status.md](docs/status.md).
 
-## Disponibile
+Only the source code is distributed: there is no prebuilt app.
 
-- Interfaccia minimale monocromatica (chiaro/scuro) in cui i colori dei calendari
-  sono l’unica tinta; blocchi evento pieni con testo bianco a contrasto AA.
-- Vista a tre giorni con colonne virtualizzate, scorrimento orizzontale che si
-  ferma sempre su un giorno intero, scorrimento verticale,
-  sovrapposizioni, indicatore dell'ora e area degli eventi di giornata intera.
-- Creazione, modifica ed eliminazione locale di eventi e attività.
-- Creazione di eventi ricorrenti giornalieri, settimanali, feriali, mensili e annuali,
-  con intervallo e numero di occorrenze; regole personalizzate esistenti conservate.
-- Trascinamento e ridimensionamento degli eventi non ricorrenti, con “Annulla”
-  che non sovrascrive modifiche successive; zoom e controlli alternativi.
-- Creazione disegnando: tenere premuto su uno spazio vuoto e trascinare in su o in
-  giù seleziona l’intervallo (scorrendo da solo ai bordi); al rilascio l’editor è già
-  compilato e basta scrivere il titolo. Può diventare evento o attività.
-- Attività completabili con uno swipe verso destra; la timeline si apre sull’ora
-  attuale e mostra attenuati gli eventi già conclusi.
-- Pianificazione delle attività tramite blocchi collegati, senza cambiare la scadenza.
-- Ricorrenza locale dopo completamento, cronologia e prevenzione dei doppi avanzamenti.
-- SQLite/Drift con transazioni, revisioni, tombstone, indice FTS5 e struttura outbox.
-- Backup/ripristino locale dall’interfaccia, con selettore documenti nativo,
-  anteprima e ripristino transazionale in un archivio nuovo.
-- Migrazioni SQLite v1/v2/v3/v4→v5, senza cancellare dati o operazioni pendenti.
-- Preferenze persistenti per tema, vista, fuso e visibilità dei calendari.
-- Vista mese con griglia e indicatori per giorno (scorrimento per cambiare mese)
-  e agenda raggruppata per giorno.
-- Viste giorno/settimana, mese e agenda con proiezione condivisa delle ricorrenze,
-  comprese quelle di giornata intera; temi chiaro/scuro e calendari visibili selezionabili.
-- Trasporto DAV con Basic/Digest, discovery, ETag, multiget, inventario e report incrementali.
-- Lettura e scrittura iCalendar conservativa; VEVENT/VTODO, eccezioni, metadati
-  delle attività e fusi VTIMEZONE con osservanze annuali/RDATE.
-- Coordinatore DAV persistente verificato separatamente: invii condizionali,
-  ripresa dopo interruzioni, backoff, importazione progressiva e conflitti.
-- Collegamento multi-account CalDAV dall’icona nuvola o dalle impostazioni: URL
-  HTTPS, nome utente e password nello storage sicuro, discovery e calendari dinamici.
-- Creazione/modifica/eliminazione di eventi e attività remote semplici, completamento
-  VTODO, ricerca offline, coda persistente e confronto esplicito dei conflitti.
-- Sincronizzazione all’apertura/ripresa, dopo le modifiche e periodica in primo piano;
-  stato locale/in attesa/errore, pausa account e aggiornamento delle credenziali.
-- Parsing dei documenti modificati in isolate, cache delle proiezioni e aggiornamenti
-  del drag/resize separati dalle schede e dalla griglia statica.
-- Anteprima dell’orario durante il drag, spostamenti animati e ridimensionamento
-  continuo, con rispetto della preferenza di riduzione delle animazioni.
+## What works
 
-La ricorrenza fissa completa, la modifica delle eccezioni, le attività remote dopo
-completamento, i blocchi remoti, i nuovi promemoria, il background e i widget restano
-milestone aperte. Gli inviti e le attività remote avanzate sono protetti in sola lettura. Non usare questa build come
-unica copia di dati importanti.
+- Minimal monochrome interface (light/dark) where calendar colours are the only tint; solid event
+  blocks with white text at AA contrast.
+- Three-day view with virtualised columns, horizontal scrolling that always snaps to a whole day,
+  vertical scrolling, overlaps, current-time indicator and all-day area.
+- Local creation, editing and deletion of events and tasks.
+- Daily, weekly, weekday, monthly and yearly recurring events with interval and number of
+  occurrences; existing custom rules are preserved.
+- Drag and resize for non-recurring events, with an undo that never overwrites later changes; zoom
+  and alternative controls.
+- Draw to create: long-press an empty slot and drag up or down to select the interval (it scrolls
+  by itself at the edges); on release the editor is already filled in and only needs a title. It
+  can become an event or a task.
+- Tasks completed with a swipe to the right; the timeline opens at the current time and dims events
+  that are over.
+- Task planning through linked blocks, without changing the due date.
+- Local recurrence after completion, history and protection against advancing twice.
+- SQLite/Drift with transactions, revisions, tombstones, an FTS5 index and an outbox.
+- Local backup/restore from the interface, with the native document picker, a preview and a
+  transactional restore into a new store.
+- SQLite migrations v1/v2/v3/v4→v5 that delete no data or pending operations.
+- Persistent preferences for theme, view, time zone and calendar visibility.
+- Month view with a grid and per-day markers (swipe to change month) and an agenda grouped by day.
+- Day/week, month and agenda views sharing one recurrence projection, all-day recurrences included.
+- DAV transport with Basic/Digest, discovery, ETag, multiget, inventory and incremental reports.
+- Conservative iCalendar reading and writing; VEVENT/VTODO, exceptions, task metadata and VTIMEZONE
+  with yearly/RDATE observances.
+- Persistent DAV coordinator, verified separately: conditional writes, resume after interruptions,
+  backoff, progressive import and conflicts.
+- Multiple CalDAV accounts from the cloud icon or the settings: HTTPS URL, user name and password in
+  secure storage, discovery and dynamic calendars.
+- Creation, editing and deletion of simple remote events and tasks, VTODO completion, offline
+  search, persistent queue and explicit conflict comparison.
+- Sync on open/resume, after changes and periodically in the foreground; local/pending/error state,
+  account pause and credential updates.
+- Changed documents parsed in isolates, cached projections, and drag/resize updates kept separate
+  from the cards and the static grid.
+- Live time preview while dragging, animated moves and continuous resizing, honouring the
+  reduce-motion preference.
 
-## Avvio
+Still open: full fixed recurrence, editing exceptions, remote tasks after completion, remote blocks,
+new reminders, background sync and widgets. Invitations and advanced remote tasks are read-only.
+Do not use this build as the only copy of important data.
 
-Installare Flutter **3.47.8** stabile (Dart 3.13.7 incluso), Android SDK 36 e JDK 17.
-Per iOS occorrono macOS e una versione di Xcode ammessa da App Store Connect.
-Le credenziali del server personale non servono per eseguire l'app.
+## Getting started
+
+Install stable Flutter **3.47.8** (Dart 3.13.7 included), Android SDK 36 and JDK 17. iOS needs macOS
+and a version of Xcode accepted by App Store Connect. No server credentials are needed to run the app.
 
 ```sh
 flutter pub get --enforce-lockfile
@@ -69,30 +71,30 @@ cd apps/calendar
 flutter run
 ```
 
-Per collegare Baïkal aprire l’icona nuvola → “Collega account CalDAV” e inserire
-l’indirizzo del server, username e password. Basta il dominio (`calendar.example.org`):
-l’app usa HTTPS, prova `/.well-known/caldav` e, se manca, `/dav.php/` sulla stessa
-origine. Si può anche indicare l’URL completo (`https://calendar.example.org/dav.php/`).
-I calendari vengono individuati automaticamente; si possono mostrare/nascondere
-nel pannello “Calendari e impostazioni”. L’editor distingue i calendari CalDAV
-ed usa l’ultima scelta come predefinita. I dati locali preesistenti restano locali;
-il trasferimento tra archivi richiede una funzione separata. In HTTPS il server deve
-avere un certificato attendibile dal dispositivo. Per server raggiungibili solo in
-`http://` (per esempio via Tailscale) attivare “Connessione HTTP” nel modulo: con
-il solo indirizzo l’app usa allora HTTP. Senza una rete già cifrata la password
-viaggerebbe in chiaro.
+To connect Baïkal, open the cloud icon → “Connect CalDAV account” and enter the server address, user
+name and password. The domain is enough (`calendar.example.org`): the app uses HTTPS, tries
+`/.well-known/caldav` and, if missing, `/dav.php/` on the same origin. A full URL
+(`https://calendar.example.org/dav.php/`) works too. Calendars are discovered automatically and can
+be shown or hidden in “Calendars and settings”. The editor tells CalDAV calendars apart and defaults
+to the last one used. Existing local data stays local; moving it between stores needs a separate
+feature. Over HTTPS the device must trust the server certificate. For servers reachable only over
+`http://` (for example through Tailscale) turn on “HTTP connection” in the form: a bare address then
+uses HTTP. Without an already encrypted network the password would travel in the clear.
 
-Il primo avvio è vuoto. “Esplora con dati di esempio” inserisce dati soltanto
-su richiesta e soltanto in un archivio ancora vuoto. Il fuso iniziale è Europe/Rome,
-modificabile nel pannello dei calendari.
+The first start is empty. “Explore with sample data” adds data only on request and only to an empty
+store. The initial time zone is Europe/Rome and can be changed in the calendars panel.
 
-Per un SDK isolato nel repository, si può clonare il tag ufficiale e aggiungerlo
-al PATH della shell: `git clone --depth 1 --branch 3.47.8 https://github.com/flutter/flutter.git .tools/flutter`,
-quindi `export PATH="$PWD/.tools/flutter/bin:$PATH"`. La cartella `.tools` è ignorata
-da Git. Il backup è accessibile da “Calendari e impostazioni” → “Backup e ripristino”.
-I file esportati contengono i dati in chiaro e non includono credenziali.
+For an SDK isolated in the repository, clone the official tag and add it to your shell PATH:
+`git clone --depth 1 --branch 3.47.8 https://github.com/flutter/flutter.git .tools/flutter`, then
+`export PATH="$PWD/.tools/flutter/bin:$PATH"`. Git ignores `.tools`.
 
-## Verifica
+## Your data
+
+Everything is stored on the device and goes only to the CalDAV servers you connect. Backups are under
+“Calendars and settings” → “Backup and restore”: exported files contain the data unencrypted and do
+not include credentials. The database is never deleted automatically to work around an error.
+
+## Checks
 
 ```sh
 bash tool/check.sh
@@ -101,28 +103,28 @@ bash tool/check-baikal.sh
 docker compose -f infra/baikal/compose.yaml down
 ```
 
-Il runner Flutter usa un socket di loopback e deve essere autorizzato ad aprirlo.
-Lo script verifica anche selettori e gesture con i fusi del processo Europe/Rome
-e Pacific/Apia, indipendenti dal fuso scelto nell’app.
-Le prove SQLite vanno avviate dalla directory dell'app, come fa lo script,
-perché Flutter costruisca gli asset nativi. Su Linux viene usata la SQLite di sistema;
-su mobile il pacchetto sqlite3 distribuisce il proprio binario.
+The Flutter runner uses a loopback socket and must be allowed to open it. The script also checks
+pickers and gestures with the process time zones Europe/Rome and Pacific/Apia, independent of the
+zone chosen in the app. SQLite tests must be started from the app directory, as the script does, so
+that Flutter builds the native assets. Linux uses the system SQLite; on mobile the sqlite3 package
+ships its own binary.
 
-Per generare una schermata di revisione:
+To render a review screenshot:
 
 ```sh
 cd apps/calendar
 CALENDAR_CAPTURE=/tmp/calendar-preview.png flutter test --no-pub test/calendar_test.dart --plain-name 'seeded timeline renders and can produce a review artifact'
 ```
 
-## Documentazione
+## Documentation
 
-- [Architettura e invarianti](docs/architecture.md)
-- [Piano e criteri delle milestone](docs/plan.md)
-- [Stato, prove e limitazioni](docs/status.md)
-- [Formato delle estensioni](docs/extensions.md)
-- [Decisioni tecniche](docs/decisions.md)
-- [Laboratorio Baïkal](infra/baikal/README.md)
+- [Architecture and invariants](docs/architecture.md)
+- [Plan and milestone criteria](docs/plan.md)
+- [Status, evidence and limitations](docs/status.md)
+- [Extension format](docs/extensions.md)
+- [Technical decisions](docs/decisions.md)
+- [Baïkal laboratory](infra/baikal/README.md)
 
-Il database non viene mai cancellato automaticamente per risolvere un errore.
-Le funzionalità remote non validate non vengono presentate come disponibili.
+## License
+
+[MIT](LICENSE). Dependencies keep their own licences.

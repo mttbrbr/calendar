@@ -68,16 +68,13 @@ void main() {
     (tester) async {
       await repository.save(task());
       await launch(tester);
-      await tester.tap(find.text('Esporta una copia'));
+      await tester.tap(find.text('Export a copy'));
       await tester.pumpAndSettle();
       expect(
         LocalCalendarRepository.inspectLocalBackup(documents.saved!).tasks,
         1,
       );
-      expect(
-        find.text('Copia salvata nella posizione scelta.'),
-        findsOneWidget,
-      );
+      expect(find.text('Copy saved in the chosen location.'), findsOneWidget);
       expect((await repository.readItems()).single.title, 'Backup task');
     },
   );
@@ -87,16 +84,16 @@ void main() {
   ) async {
     documents.selected = archive();
     await launch(tester);
-    await tester.tap(find.text('Apri un backup'));
+    await tester.tap(find.text('Open a backup'));
     await tester.pumpAndSettle();
-    expect(find.text('Ripristinare questa copia?'), findsOneWidget);
+    expect(find.text('Restore this copy?'), findsOneWidget);
     expect(await repository.readItems(), isEmpty);
-    await tester.tap(find.text('Ripristina'));
+    await tester.tap(find.text('Restore'));
     await tester.pumpAndSettle();
     expect((await repository.readItems()).single.uid, 'task@example.test');
     expect((await repository.readPreferences())['appearance.theme'], 'dark');
     expect(reloads, 1);
-    expect(find.text('Ripristino completato: 1 elemento.'), findsOneWidget);
+    expect(find.text('Restore complete: 1 item.'), findsOneWidget);
   });
 
   testWidgets('cancelled confirmation does not touch persisted state', (
@@ -104,9 +101,9 @@ void main() {
   ) async {
     documents.selected = archive();
     await launch(tester);
-    await tester.tap(find.text('Apri un backup'));
+    await tester.tap(find.text('Open a backup'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Annulla'));
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(await repository.readItems(), isEmpty);
     expect(await repository.readPreferences(), isEmpty);
@@ -118,7 +115,7 @@ void main() {
     documents.selected = archive();
     await launch(tester);
     final button = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'Apri un backup'),
+      find.widgetWithText(OutlinedButton, 'Open a backup'),
     );
     expect(button.onPressed, isNull);
     expect(documents.opened, 0);
@@ -129,10 +126,10 @@ void main() {
   ) async {
     documents.selected = '{"not-a-calendar":true}';
     await launch(tester);
-    await tester.tap(find.text('Apri un backup'));
+    await tester.tap(find.text('Open a backup'));
     await tester.pumpAndSettle();
     expect(
-      find.textContaining('Il file non è un backup valido'),
+      find.textContaining('The file is not a valid Calendar backup'),
       findsOneWidget,
     );
     expect(await repository.readItems(), isEmpty);
@@ -143,7 +140,7 @@ void main() {
     tester,
   ) async {
     await launch(tester);
-    await tester.tap(find.text('Apri un backup'));
+    await tester.tap(find.text('Open a backup'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
     expect(await repository.readItems(), isEmpty);

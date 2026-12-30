@@ -40,24 +40,24 @@ class CalendarRuntime extends ChangeNotifier {
   int get pending => queues.values.fold(0, (n, s) => n + s.pending);
   int get conflicts => queues.values.fold(0, (n, s) => n + s.conflicts);
   String get label => syncing
-      ? 'Sincronizzazione…'
+      ? 'Syncing…'
       : errors.isNotEmpty
-      ? 'Sincronizzazione da verificare'
+      ? 'Sync needs attention'
       : conflicts > 0
-      ? '$conflicts conflitti da risolvere'
+      ? '$conflicts conflicts to resolve'
       : pending > 0
-      ? 'Salvato sul dispositivo · $pending in attesa'
+      ? 'Saved on this device · $pending pending'
       : _moreWork
-      ? 'Sincronizzazione da completare'
+      ? 'Sync not finished'
       : configured.isEmpty
-      ? 'Sul dispositivo'
+      ? 'On this device'
       : configured.every((a) => !a.enabled)
-      ? 'Sincronizzazione in pausa'
+      ? 'Sync paused'
       : configured
             .where((a) => a.enabled)
             .any((a) => !_syncedAccounts.contains(a.id))
-      ? 'Pronto da sincronizzare'
-      : 'Sincronizzato';
+      ? 'Ready to sync'
+      : 'Synced';
 
   Future<void> initialize() async {
     final preferences = await repository.readPreferences();
@@ -74,7 +74,7 @@ class CalendarRuntime extends ChangeNotifier {
     }
     await refresh();
     for (final id in _authRequired) {
-      errors[id] = 'Accedi nuovamente per aggiornare le credenziali.';
+      errors[id] = 'Sign in again to update your credentials.';
     }
   }
 
@@ -95,7 +95,7 @@ class CalendarRuntime extends ChangeNotifier {
     // already repaint. Debouncing coalesces consecutive drag/editor operations.
     unawaited(
       refresh().catchError((Object _) {
-        errors['archive'] = 'Impossibile aggiornare lo stato dell’archivio.';
+        errors['archive'] = 'Could not update the storage status.';
         if (!_disposed) notifyListeners();
       }),
     );
@@ -276,8 +276,7 @@ class CalendarRuntime extends ChangeNotifier {
         await refresh();
       } catch (_) {
         failed = true;
-        errors['archive'] =
-            'Archivio non disponibile. I dati sono stati conservati.';
+        errors['archive'] = 'Storage unavailable. Your data has been kept.';
       } finally {
         _running = null;
         if (!_disposed) notifyListeners();
@@ -335,29 +334,29 @@ Uri? parseEndpoint(String input, {bool allowHttp = false}) {
 String connectionError(Object error) {
   if (error is DavFailure) {
     if (error.status == 401) {
-      return 'Nome utente o password non validi. Aggiorna le credenziali.';
+      return 'Invalid username or password. Update your credentials.';
     }
     if (error.status == 403) {
-      return 'Il server non consente questa operazione. Verifica i permessi.';
+      return 'The server does not allow this operation. Check the permissions.';
     }
     if (error.status == 404) {
-      return 'Indirizzo CalDAV non trovato. Verifica l’URL del server.';
+      return 'CalDAV address not found. Check the server URL.';
     }
-    return 'Il server non è disponibile (HTTP ${error.status}). I dati locali sono al sicuro.';
+    return 'The server is unavailable (HTTP ${error.status}). Local data is safe.';
   }
   if (error is DavOriginRedirect) {
-    return 'Il server rimanda a un altro dominio. Inserisci direttamente il suo URL HTTPS dopo averlo verificato.';
+    return 'The server redirects to another domain. Enter its HTTPS URL directly after verifying it.';
   }
   if (error is HandshakeException) {
-    return 'Certificato HTTPS non valido o non attendibile. Verifica il certificato del server.';
+    return 'Invalid or untrusted HTTPS certificate. Check the server certificate.';
   }
   if (error is CredentialVaultFailure) {
-    return 'Storage sicuro non disponibile o credenziali mancanti. Sblocca il dispositivo e accedi nuovamente.';
+    return 'Secure storage unavailable or credentials missing. Unlock the device and sign in again.';
   }
   if (error is FormatException || error is ArgumentError) {
-    return 'Configurazione non valida o nessun calendario trovato. Verifica URL HTTPS e account.';
+    return 'Invalid configuration or no calendars found. Check the HTTPS URL and account.';
   }
-  return 'Connessione non riuscita. Verifica rete e server; le modifiche restano sul dispositivo.';
+  return 'Connection failed. Check the network and server; your changes stay on the device.';
 }
 
 /// A stored `http://` endpoint exists only after the user's explicit opt-in.

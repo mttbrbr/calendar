@@ -79,7 +79,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(home: AccountsPage(runtime: runtime)),
       );
-      await tester.tap(find.text('Collega account CalDAV'));
+      await tester.tap(find.text('Connect CalDAV account'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byType(TextFormField).at(0),
@@ -90,20 +90,20 @@ void main() {
         find.byType(TextFormField).at(2),
         'fixture-secret',
       );
-      await tester.ensureVisible(find.text('Connetti e trova calendari'));
-      await tester.tap(find.text('Connetti e trova calendari'));
+      await tester.ensureVisible(find.text('Connect and find calendars'));
+      await tester.tap(find.text('Connect and find calendars'));
       await tester.pumpAndSettle();
       expect(find.text('My Baikal'), findsOneWidget);
       expect(runtime.configured, hasLength(1));
       expect(vault.values.values, ['fixture-secret']);
-      expect(runtime.label, 'Pronto da sincronizzare');
+      expect(runtime.label, 'Ready to sync');
       expect(
         (await runtime.repository.readPreferences()).values,
         isNot(contains('fixture-secret')),
       );
       reject = true;
       await runtime.synchronize();
-      expect(runtime.errors.values.single, contains('credenziali'));
+      expect(runtime.errors.values.single, contains('credentials'));
       final before = requests;
       await runtime.synchronize();
       expect(requests, before);
@@ -266,15 +266,15 @@ void main() {
     );
     await tester.enterText(find.byType(TextFormField).at(1), 'user');
     await tester.enterText(find.byType(TextFormField).at(2), 'secret');
-    await tester.ensureVisible(find.text('Connetti e trova calendari'));
-    await tester.tap(find.text('Connetti e trova calendari'));
+    await tester.ensureVisible(find.text('Connect and find calendars'));
+    await tester.tap(find.text('Connect and find calendars'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('attiva “Connessione HTTP”'), findsOneWidget);
+    expect(find.textContaining('turn on “HTTP connection”'), findsOneWidget);
     expect(schemes, isEmpty);
     await tester.ensureVisible(find.byKey(const ValueKey('allow-http')));
     await tester.tap(find.byKey(const ValueKey('allow-http')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Connetti e trova calendari'));
+    await tester.tap(find.text('Connect and find calendars'));
     await tester.pumpAndSettle();
     expect(runtime.configured.single.endpoint, startsWith('http://'));
     expect(runtime.documents.collections.single.name, 'Tailnet');

@@ -17,9 +17,9 @@ const calendarColors = {
   'tasks': Color(0xFFB5600F),
 };
 const calendarNames = {
-  'personal': 'Personale',
-  'work': 'Lavoro',
-  'tasks': 'Attività',
+  'personal': 'Personal',
+  'work': 'Work',
+  'tasks': 'Tasks',
 };
 Color calendarColor(String id) =>
     calendarColors[id] ??

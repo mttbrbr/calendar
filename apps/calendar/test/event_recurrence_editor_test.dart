@@ -27,24 +27,24 @@ void main() {
         find.byType(TextFormField).first,
         'Weekly planning',
       );
-      await tester.ensureVisible(find.text('Ripetizione'));
+      await tester.ensureVisible(find.text('Repeat'));
       await tester.tap(find.byType(DropdownButtonFormField<String>).last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Ogni settimana').last);
+      await tester.tap(find.text('Every week').last);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.widgetWithText(TextFormField, 'Ogni'));
-      await tester.enterText(find.widgetWithText(TextFormField, 'Ogni'), '2');
+      await tester.ensureVisible(find.widgetWithText(TextFormField, 'Every'));
+      await tester.enterText(find.widgetWithText(TextFormField, 'Every'), '2');
       await tester.ensureVisible(
-        find.text('Termina dopo un numero di occorrenze'),
+        find.text('End after a number of occurrences'),
       );
-      await tester.tap(find.text('Termina dopo un numero di occorrenze'));
+      await tester.tap(find.text('End after a number of occurrences'));
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Occorrenze'),
+        find.widgetWithText(TextFormField, 'Occurrences'),
         '3',
       );
-      await tester.ensureVisible(find.text('Salva sul dispositivo'));
-      await tester.tap(find.text('Salva sul dispositivo'));
+      await tester.ensureVisible(find.text('Save on this device'));
+      await tester.tap(find.text('Save on this device'));
       await tester.pumpAndSettle();
       final saved = (await repository.readItems()).single;
       expect(saved.rrule, 'FREQ=WEEKLY;INTERVAL=2;COUNT=3');
@@ -82,8 +82,8 @@ void main() {
         find.byType(TextFormField).first,
         'Renamed custom series',
       );
-      await tester.ensureVisible(find.text('Salva sul dispositivo'));
-      await tester.tap(find.text('Salva sul dispositivo'));
+      await tester.ensureVisible(find.text('Save on this device'));
+      await tester.tap(find.text('Save on this device'));
       await tester.pumpAndSettle();
       expect(edited!.title, 'Renamed custom series');
       expect(edited!.rrule, custom.rrule);
@@ -119,8 +119,8 @@ void main() {
         find.byType(TextFormField).first,
         'Renamed fixed task',
       );
-      await tester.ensureVisible(find.text('Salva sul dispositivo'));
-      await tester.tap(find.text('Salva sul dispositivo'));
+      await tester.ensureVisible(find.text('Save on this device'));
+      await tester.tap(find.text('Save on this device'));
       await tester.pumpAndSettle();
       expect(edited!.estimatedMinutes, isNull);
       expect(edited!.rrule, fixedTask.rrule);
@@ -145,10 +145,10 @@ void main() {
               end: DateTime.utc(2026, 10, 26, 10, 30),
               task: false,
               zone: 'UTC',
-              calendars: const {'personal': 'Personale', 'work': 'Lavoro'},
+              calendars: const {'personal': 'Personal', 'work': 'Work'},
               alternateCalendars: const {
-                'tasks': 'Attività',
-                'personal': 'Personale',
+                'tasks': 'Tasks',
+                'personal': 'Personal',
               },
               initialCalendarId: 'work',
               onSave: (item) async => saved.add(item),
@@ -172,11 +172,11 @@ void main() {
 
     // Task: the range becomes availability, deadline and estimate.
     await open();
-    await tester.tap(find.text('Attività'));
+    await tester.tap(find.text('Task'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, 'Report');
-    await tester.ensureVisible(find.text('Salva sul dispositivo'));
-    await tester.tap(find.text('Salva sul dispositivo'));
+    await tester.ensureVisible(find.text('Save on this device'));
+    await tester.tap(find.text('Save on this device'));
     await tester.pumpAndSettle();
     final task = saved.last;
     expect(task.kind, ItemKind.task);

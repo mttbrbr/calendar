@@ -455,7 +455,7 @@ class _TimelineViewState extends State<TimelineView> {
                   child: Padding(
                     padding: const EdgeInsets.only(right: 10),
                     child: Text(
-                      'Da pianificare',
+                      'To schedule',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -536,12 +536,12 @@ class _TimelineViewState extends State<TimelineView> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 _ZoomButton(
-                                  tooltip: 'Aumenta scala oraria',
+                                  tooltip: 'Increase hour scale',
                                   icon: Icons.add,
                                   onPressed: () => _zoom(_hourHeight + 12),
                                 ),
                                 _ZoomButton(
-                                  tooltip: 'Riduci scala oraria',
+                                  tooltip: 'Decrease hour scale',
                                   icon: Icons.remove,
                                   onPressed: () => _zoom(_hourHeight - 12),
                                 ),
@@ -627,7 +627,7 @@ class _TimelineViewState extends State<TimelineView> {
       _clock.display(CalendarTime.utc(DateTime.now()), widget.zone),
     );
     final scheme = Theme.of(context).colorScheme;
-    const weekdays = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
+    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     final allDay = _projectDay(day).allDay;
     return Semantics(
       label: MaterialLocalizations.of(context).formatFullDate(day),
@@ -675,7 +675,7 @@ class _TimelineViewState extends State<TimelineView> {
                   child: Text(
                     allDay.length == 1
                         ? allDay.first.item.title
-                        : '${allDay.length} tutto il giorno',
+                        : '${allDay.length} all day',
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.fade,
@@ -707,7 +707,7 @@ class _TimelineViewState extends State<TimelineView> {
         children: [
           const ListTile(
             title: Text(
-              'Tutto il giorno',
+              'All day',
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
             ),
           ),
@@ -938,7 +938,7 @@ class _TimelineViewState extends State<TimelineView> {
                     left: 4,
                     right: 4,
                     child: Text(
-                      'Ricorrenza da verificare',
+                      'Recurrence to check',
                       style: TextStyle(fontSize: 10),
                     ),
                   ),
@@ -1114,7 +1114,7 @@ class _TimelineViewState extends State<TimelineView> {
       button: true,
       explicitChildNodes: true,
       label:
-          '${item.title}, $label, $duration minuti${completed ? ', completata' : ''}${item.kind == ItemKind.block && task == null ? ', collegamento attività da verificare' : ''}',
+          '${item.title}, $label, $duration minutes${completed ? ', completed' : ''}${item.kind == ItemKind.block && task == null ? ', task link to check' : ''}',
       child: Material(
         color: tinted
             ? Color.alphaBlend(
@@ -1199,12 +1199,12 @@ class _TimelineViewState extends State<TimelineView> {
                           alignment: Alignment.centerLeft,
                           color: color,
                           tooltip: completed
-                              ? 'Attività completata'
+                              ? 'Task completed'
                               : task == null
-                              ? 'Collegamento attività da verificare'
+                              ? 'Task link to check'
                               : canComplete
-                              ? 'Completa attività'
-                              : 'Blocco di un ciclo precedente',
+                              ? 'Complete task'
+                              : 'Block from a previous cycle',
                           iconSize: 18,
                           icon: Icon(
                             completed
@@ -1252,7 +1252,7 @@ class _TimelineViewState extends State<TimelineView> {
             child: Semantics(
               key: ValueKey('resize-${item.id}'),
               container: true,
-              label: 'Ridimensiona evento',
+              label: 'Resize event',
               onIncrease: () => widget.onResize(
                 item,
                 item.end!.withFields(
